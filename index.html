@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>✨ 秘香奇谭 · 传世香调故事集 | 完整双语版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+  body {
+    font-family: 'Segoe UI', 'Roboto', 'Georgia', serif;
+    background: radial-gradient(circle at 30% 10%, #141a28, #07090f);
+    color: #f0ede8;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+  .bg-particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .particle { position: absolute; background: rgba(212, 175, 55, 0.25); border-radius: 50%; filter: blur(3px); animation: floatUp linear infinite; }
+  @keyframes floatUp { 0% { transform: translateY(100vh) scale(0.6); opacity: 0; } 40% { opacity: 0.5; } 100% { transform: translateY(-100px) scale(1.2); opacity: 0; } }
+  .loader-screen { position: fixed; inset: 0; background: #070a11; z-index: 9999; display: flex; justify-content: center; align-items: center; flex-direction: column; transition: 0.6s; }
+  .loader-screen.hidden { opacity: 0; visibility: hidden; }
+  .magic-circle { font-size: 4rem; color: #D4AF37; animation: spin 2s linear infinite, glow 1.5s alternate infinite; }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
+  @keyframes glow { 0% { text-shadow: 0 0 4px #d4af37; } 100% { text-shadow: 0 0 20px #ffdf80; } }
+  .screen { position: absolute; width: 100%; height: 100%; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 10; overflow-y: auto; padding: 20px; backdrop-filter: blur(2px); }
+  .screen.active { display: flex; }
+  .status-bar { position: absolute; top: 0; left: 0; width: 100%; padding: 12px 24px; display: flex; justify-content: space-between; background: linear-gradient(180deg, rgba(7,10,17,0.95), transparent); z-index: 25; font-weight: bold; font-size: 0.9rem; opacity: 0; transform: translateY(-10px); transition: 0.3s; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .status-bar.show { opacity: 1; transform: translateY(0); }
+  .gold-display { color: #F5C542; text-shadow: 0 0 5px rgba(245,197,66,0.6); }
+  .event-timer { background: rgba(0,0,0,0.6); padding: 4px 12px; border-radius: 60px; font-size: 0.75rem; color: #d4af37; }
+  .panel-box, .letter-box, .lab-container { background: rgba(18, 22, 38, 0.85); backdrop-filter: blur(16px); border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 40px; padding: 28px 24px; width: 90%; max-width: 560px; box-shadow: 0 20px 35px rgba(0,0,0,0.5); }
+  .letter-box { background: rgba(250, 245, 230, 0.96); color: #232527; border: 1px solid #c9aa4b; }
+  .big-btn { background: #D4AF37; color: #12141c; border: none; padding: 12px 20px; border-radius: 60px; font-weight: bold; font-size: 1rem; cursor: pointer; transition: 0.2s; width: 100%; margin-bottom: 18px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  .big-btn:hover:not(:disabled) { background: #eac353; transform: translateY(-2px); }
+  .big-btn.outline { background: rgba(30, 34, 55, 0.9); border: 1px solid #D4AF37; color: #f5e2b0; box-shadow: none; }
+  .big-btn.outline:hover { background: rgba(212, 175, 55, 0.2); }
+  .vn-container { width: 90%; max-width: 620px; display: flex; gap: 18px; margin-bottom: 24px; margin-top: 40px; }
+  .npc-avatar { width: 80px; height: 80px; background: rgba(0,0,0,0.5); border: 2px solid #D4AF37; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 3rem; }
+  .dialogue-box { flex: 1; background: rgba(10, 12, 22, 0.8); backdrop-filter: blur(8px); border-radius: 32px; padding: 20px 24px; border: 1px solid rgba(212,175,55,0.5); }
+  .npc-name { color: #e5c87b; font-weight: bold; margin-bottom: 6px; }
+  .npc-text { font-size: 1rem; line-height: 1.5; }
+  .rack-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 20px 0; max-height: 170px; overflow-y: auto; }
+  .ing-btn { background: rgba(35, 40, 60, 0.9); border: 1px solid rgba(212,175,55,0.5); border-radius: 48px; padding: 8px 18px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; color: #f0e9dc; }
+  .ing-btn.selected { background: var(--color); color: #111; font-weight: bold; box-shadow: 0 0 12px var(--color); border-color: #fff; }
+  .flask-body { width: 110px; height: 110px; border: 2px solid #D4AF37; border-radius: 50%; overflow: hidden; position: relative; background: rgba(0,0,0,0.3); margin: 0 auto 15px; cursor: pointer; }
+  .liquid { position: absolute; bottom: 0; width: 100%; height: 0%; transition: height 0.4s; background: #d4af37; border-radius: 0 0 50% 50%; opacity: 0.85; }
+  .shaking { animation: shake 0.4s ease-in-out; }
+  @keyframes shake { 0%,100% { transform: rotate(0deg); } 25% { transform: rotate(5deg); } 75% { transform: rotate(-5deg); } }
+  .stock-panel { background: rgba(0, 0, 0, 0.6); border-radius: 28px; padding: 20px; margin: 15px 0; }
+  .stock-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px; border-bottom: 1px solid rgba(212,175,55,0.3); }
+  .stock-price { font-size: 1.25rem; font-weight: bold; color: #f3cd81; }
+  .chart-container { background: rgba(0,0,0,0.4); border-radius: 28px; padding: 12px; margin-top: 15px; }
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 16px; max-height: 420px; overflow-y: auto; }
+  .shop-item { background: rgba(22, 26, 45, 0.9); border-radius: 28px; padding: 16px; text-align: center; }
+  .negotiate-bar { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+  .negotiate-bar input { background: #1e1f2c; border: 1px solid #d4af37; color: white; border-radius: 60px; padding: 6px 12px; width: 90px; text-align: center; }
+  .btn-buy { background: #D4AF37; border: none; border-radius: 60px; padding: 6px 16px; font-weight: bold; cursor: pointer; }
+  .merchant-talk { font-size: 0.8rem; color: #d4c39a; margin-top: 8px; font-style: italic; min-height: 40px; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(6px); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.2s; }
+  .modal.active { opacity: 1; pointer-events: auto; }
+  .floating-text { position: absolute; font-size: 1.4rem; font-weight: bold; pointer-events: none; animation: riseOut 1s forwards; z-index: 300; text-shadow: 0 2px 5px black; white-space: nowrap; }
+  @keyframes riseOut { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-45px); } }
+  .achieve-toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-90px); background: #1e1f2d; border: 2px solid #D4AF37; padding: 10px 24px; border-radius: 60px; z-index: 300; transition: 0.4s; opacity: 0; display: flex; gap: 12px; align-items: center; color: #f5cd7a; font-weight: bold; }
+  .achieve-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .hide { display: none !important; }
+  .archive-item { padding: 12px; border-bottom: 1px solid rgba(212,175,55,0.2); }
+  .sort-bar { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 12px; }
+  .sort-btn { background: rgba(30,34,55,0.8); border: 1px solid #d4af37; border-radius: 20px; padding: 4px 12px; font-size: 0.8rem; cursor: pointer; color: #e5c87b; }
+  .sort-btn.active { background: #d4af37; color: #12141c; }
+  .wanderer-card, .contest-alert { background: linear-gradient(135deg, #2a2a3a, #1a1a2a); border: 2px solid #d4af37; border-radius: 28px; padding: 15px; margin: 12px 0; text-align: center; }
+  .story-text { font-size: 0.85rem; line-height: 1.4; color: #e0d5b9; margin-top: 8px; font-style: italic; background: rgba(0,0,0,0.3); padding: 8px; border-radius: 20px; }
+  .story-summary { font-size: 0.9rem; line-height: 1.4; color: #d4c9a3; margin-top: 6px; }
+  .save-load-bar { display: flex; gap: 16px; margin-top: 16px; justify-content: center; flex-wrap: wrap; }
+  .save-actions.hidden { display: none; }
+  .small-btn { background: rgba(30,34,55,0.9); border: 1px solid #d4af37; border-radius: 60px; padding: 6px 12px; font-size: 0.8rem; cursor: pointer; color: #e5c87b; }
+  .save-slot-panel { width: 100%; margin-top: 6px; padding: 14px; border-radius: 24px; background: rgba(8, 12, 22, 0.55); border: 1px solid rgba(212,175,55,0.24); }
+  .save-slot-title { font-size: 0.8rem; color: #d4af37; letter-spacing: 0.12em; text-align: center; margin-bottom: 10px; }
+  .save-slot-row { display: flex; gap: 12px; justify-content:center; flex-wrap:wrap; }
+  .save-slot-item { display:flex; flex-direction:column; gap:8px; align-items:center; flex:1; min-width:88px; }
+  .save-slot-row.picker { flex-direction: column; align-items: stretch; gap: 14px; }
+  .save-slot-item.picker { flex: unset; min-width: auto; width: 100%; }
+  .save-picker-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 14px 18px; background: rgba(24, 28, 44, 0.95); border-radius: 24px; border: 1px solid rgba(212,175,55,0.15); }
+  .save-picker-card .save-card-left { display: flex; flex-direction: column; gap: 8px; min-width: 180px; flex: 1; }
+  .save-picker-card .save-card-actions-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .save-picker-card .save-card-meta-icons { display:flex; align-items:center; gap:8px; }
+  .save-picker-card .save-card-meta-icons button { min-width: 40px; }
+  .save-picker-card .save-slot-actions { display:flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  .save-slot-action-btn { min-width: 110px; }
+  .save-slot-btn { width:100%; border: 1px solid rgba(212,175,55,0.4); background: rgba(30,34,55,0.8); color: #f0e2b0; border-radius: 18px; padding: 8px 10px; font-size: 0.85rem; cursor: pointer; transition: 0.2s; }
+  .save-slot-btn:hover { background: rgba(212,175,55,0.12); }
+  .save-slot-btn.active { background: #d4af37; color: #12141c; }
+  .save-slot-delete { width:100%; background: rgba(180,40,40,0.12); border-color: rgba(255,90,90,0.6); color: #f5a3a3; }
+  .save-slot-delete:hover { background: rgba(255,90,90,0.18); }
+  .save-slot-summary-row { display:flex; justify-content:center; gap:12px; margin-top: 10px; flex-wrap:wrap; }
+  .save-slot-summary { flex: 1; min-width:88px; text-align:center; font-size:0.75rem; color:#d4c39a; }
+  .save-slot-panel.night-hub { margin-top: 12px; }
+  .save-slot-hint.night { font-size:0.85rem; color:#c8b87a; }
+  .continue-banner { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; padding: 32px 24px; }
+  .unlock-graphic { width: 132px; height: 132px; border-radius: 32px; border: 1px dashed rgba(212,175,55,0.45); display: flex; justify-content: center; align-items: center; font-size: 3rem; color: #d4af37; background: rgba(255,255,255,0.06); box-shadow: inset 0 0 18px rgba(212,175,55,0.18), 0 8px 24px rgba(0,0,0,0.18); }
+  .continue-banner .banner-title { font-size: 1.8rem; letter-spacing: 0.12em; color: #f6e8b1; }
+  .continue-banner .banner-text { color: #f4e9c9; font-size: 1rem; line-height: 1.7; max-width: 520px; }
+  .continue-banner .banner-summary { color: #e0d9c2; font-size: 0.95rem; line-height: 1.6; max-width: 480px; background: rgba(18,20,35,0.75); border: 1px solid rgba(212,175,55,0.16); border-radius: 24px; padding: 14px 18px; }
+  .continue-banner .continue-confirm-btn { max-width: 260px; }
+  .archive-tab-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 18px; }
+  .archive-tab-btn { background: rgba(30,34,55,0.9); border: 1px solid rgba(212,175,55,0.25); border-radius: 999px; padding: 10px 18px; font-size: 0.9rem; min-width: 120px; color: #e5c87b; cursor: pointer; transition: 0.2s; }
+  .archive-tab-btn:hover { background: rgba(212,175,55,0.14); }
+  .archive-tab-btn.active { background: #d4af37; color: #12141c; border-color: #d4af37; }
+
+  /* ===== 主菜单 ===== */
+  #screen-mainmenu { background: transparent; justify-content: center; align-items: center; }
+  .mainmenu-wrap { display: flex; flex-direction: column; align-items: center; gap: 0; width: 90%; max-width: 400px; }
+  .mainmenu-logo { text-align: center; margin-bottom: 32px; }
+  .mainmenu-logo .logo-crown { font-size: 3.6rem; display: block; animation: glow 1.8s alternate infinite; margin-bottom: 8px; }
+  .mainmenu-logo .logo-title { font-size: 1.9rem; font-weight: bold; color: #f5d97f; letter-spacing: 0.12em; text-shadow: 0 0 18px rgba(212,175,55,0.5); }
+  .mainmenu-logo .logo-sub { font-size: 0.8rem; color: #9e8a5a; letter-spacing: 0.2em; margin-top: 4px; }
+  .mainmenu-logo .logo-ver { font-size: 0.7rem; color: #5a4f35; margin-top: 6px; }
+  .menu-btn { position: relative; background: rgba(18,20,32,0.85); border: 1px solid rgba(212,175,55,0.45); border-radius: 60px; padding: 14px 28px; font-size: 1rem; font-weight: bold; color: #f0e2b0; cursor: pointer; width: 100%; margin-bottom: 18px; transition: 0.2s; display: flex; align-items: center; gap: 14px; backdrop-filter: blur(8px); }
+  .menu-btn:hover:not(:disabled) { border-color: #D4AF37; background: rgba(212,175,55,0.12); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(212,175,55,0.15); }
+  .menu-btn:disabled { opacity: 0.35; cursor: default; }
+  .menu-btn .mbtn-icon { font-size: 1.3rem; width: 28px; text-align: center; }
+  .menu-btn .mbtn-label { flex: 1; text-align: left; }
+  .menu-btn .mbtn-tag { font-size: 0.7rem; color: #d4af37; background: rgba(212,175,55,0.15); border-radius: 20px; padding: 2px 8px; }
+  .menu-btn.primary { background: linear-gradient(135deg, rgba(212,175,55,0.25), rgba(212,175,55,0.08)); border-color: #D4AF37; }
+  .menu-divider { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, rgba(212,175,55,0.3), transparent); margin: 6px 0 18px; }
+  .mainmenu-footer { font-size: 0.7rem; color: #3d3520; margin-top: 20px; text-align: center; letter-spacing: 0.1em; }
+
+  /* 设置弹窗 */
+  .settings-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.88); backdrop-filter: blur(8px); z-index: 500; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: 0.25s; }
+  .settings-modal.active { opacity: 1; pointer-events: auto; }
+  .settings-box { background: rgba(16,20,36,0.97); border: 1px solid rgba(212,175,55,0.45); border-radius: 36px; padding: 32px 28px; width: 88%; max-width: 400px; }
+  .settings-box h3 { color: #f5d97f; font-size: 1.2rem; margin-bottom: 24px; text-align: center; letter-spacing: 0.1em; }
+  .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid rgba(212,175,55,0.12); font-size: 0.95rem; color: #e0d5b9; }
+  .setting-row:last-of-type { border-bottom: none; }
+  .setting-label { display: flex; align-items: center; gap: 10px; }
+  .toggle-switch { position: relative; width: 48px; height: 26px; }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-track { position: absolute; inset: 0; background: rgba(255,255,255,0.1); border-radius: 26px; cursor: pointer; transition: 0.2s; border: 1px solid rgba(212,175,55,0.3); }
+  .toggle-track:before { content:''; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #888; left: 4px; top: 3px; transition: 0.2s; }
+  .toggle-switch input:checked + .toggle-track { background: rgba(212,175,55,0.3); border-color: #D4AF37; }
+  .toggle-switch input:checked + .toggle-track:before { transform: translateX(22px); background: #D4AF37; }
+  .lang-picker { display: flex; gap: 8px; }
+  .lang-opt { background: rgba(30,34,55,0.8); border: 1px solid rgba(212,175,55,0.3); border-radius: 20px; padding: 4px 14px; font-size: 0.85rem; cursor: pointer; color: #c8b87a; transition: 0.15s; }
+  .lang-opt.active { background: rgba(212,175,55,0.25); border-color: #D4AF37; color: #f5d97f; }
+  .settings-close { margin-top: 22px; width: 100%; }
+
+  /* loader 过渡动画 */
+  .loader-screen .loader-sub { font-size: 0.85rem; color: #6b5c38; margin-top: 10px; letter-spacing: 0.15em; }
+  @keyframes fadeInUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+  .mainmenu-wrap > * { animation: fadeInUp 0.5s ease both; }
+  /* main menu SVG 背景 */
+  #mm-bg-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.95; }
+  .mainmenu-wrap { position: relative; z-index: 1; }
+
+  .mainmenu-wrap .mainmenu-logo { animation-delay: 0.05s; }
+  .mainmenu-wrap .menu-btn:nth-child(2) { animation-delay: 0.12s; }
+  .mainmenu-wrap .menu-btn:nth-child(3) { animation-delay: 0.18s; }
+  .mainmenu-wrap .menu-btn:nth-child(4) { animation-delay: 0.22s; }
+  .mainmenu-wrap .menu-btn:nth-child(5) { animation-delay: 0.26s; }
+  .mainmenu-wrap .menu-divider { animation-delay: 0.20s; }
+  /* 隐藏主菜单与深夜工坊的内嵌存档槽，改为使用弹窗 */
+  #screen-mainmenu .save-slot-panel,
+  #screen-night-hub .save-slot-panel { display: none; }
+</style>
+</head>
+<body>
+<div class="bg-particles" id="bg-particles"></div>
+<div class="loader-screen" id="loader-screen"><i class="fas fa-crown magic-circle"></i><div class="loader-text">秘香奇谭 · 香气苏醒</div></div>
+<div class="status-bar" id="status-bar">
+  <div class="day-display" id="ui-day">🌙 Day 0</div>
+  <div class="gold-display" id="ui-gold">0 🪙</div>
+  <div class="status-event" id="event-timers"></div>
+  <button class="small-btn" id="lang-toggle-btn" style="border-color:#D4AF37; padding:2px 10px;">🌐 EN / 中文</button>
+</div>
+
+<div class="screen" id="screen-mainmenu">
+  <div class="mainmenu-wrap">
+    <svg id="mm-bg-svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="mmGrad" cx="30%" cy="20%">
+        <stop offset="0%" stop-color="#F6E8B1" stop-opacity="0.18" />
+        <stop offset="70%" stop-color="#8B6A3F" stop-opacity="0.06" />
+        <stop offset="100%" stop-color="#11121a" stop-opacity="0.0" />
+      </radialGradient>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#mmGrad)" />
+    <g opacity="0.06" fill="#D4AF37">
+      <circle cx="660" cy="120" r="160" />
+      <circle cx="140" cy="420" r="120" />
+    </g>
+  </svg>
+  <div class="mainmenu-logo">
+      <span class="logo-crown">👑</span>
+      <div class="logo-title">秘香奇谭</div>
+      <div class="logo-sub">SECRET FRAGRANCE LEGENDS</div>
+      <div class="logo-ver" id="mm-savehint"></div>
+    </div>
+    <button class="menu-btn primary" id="mm-newgame-btn">
+      <span class="mbtn-icon">✨</span>
+      <span class="mbtn-label" id="mm-newgame-label">新游戏</span>
+    </button>
+    <button class="menu-btn" id="mm-continue-btn" disabled>
+      <span class="mbtn-icon">📀</span>
+      <span class="mbtn-label" id="mm-continue-label">继续游戏</span>
+      <span class="mbtn-tag" id="mm-save-tag"></span>
+    </button>
+    <div class="menu-divider"></div>
+    <div class="save-slot-panel">
+      <div class="save-slot-title" id="mm-slot-title">存档槽</div>
+      <div class="save-slot-row">
+        <div class="save-slot-item">
+          <div class="save-card" data-slot="1">
+            <div class="save-card-top"><div class="save-card-title">槽 1</div><div class="save-card-meta-icons"><button class="small-btn save-slot-lock-btn" id="save-slot-lock-1" data-slot="1">🔓</button><button class="small-btn save-slot-delete-btn" data-slot="1">🗑️</button></div></div>
+            <div class="save-card-summary" id="save-slot-summary-1">暂无存档</div>
+            <button class="big-btn outline save-slot-btn save-slot-open-btn" data-slot="1">查看存档</button>
+          </div>
+        </div>
+        <div class="save-slot-item">
+          <div class="save-card" data-slot="2">
+            <div class="save-card-top"><div class="save-card-title">槽 2</div><div class="save-card-meta-icons"><button class="small-btn save-slot-lock-btn" id="save-slot-lock-2" data-slot="2">🔓</button><button class="small-btn save-slot-delete-btn" data-slot="2">🗑️</button></div></div>
+            <div class="save-card-summary" id="save-slot-summary-2">暂无存档</div>
+            <button class="big-btn outline save-slot-btn save-slot-open-btn" data-slot="2">查看存档</button>
+          </div>
+        </div>
+        <div class="save-slot-item">
+          <div class="save-card" data-slot="3">
+            <div class="save-card-top"><div class="save-card-title">槽 3</div><div class="save-card-meta-icons"><button class="small-btn save-slot-lock-btn" id="save-slot-lock-3" data-slot="3">🔓</button><button class="small-btn save-slot-delete-btn" data-slot="3">🗑️</button></div></div>
+            <div class="save-card-summary" id="save-slot-summary-3">暂无存档</div>
+            <button class="big-btn outline save-slot-btn save-slot-open-btn" data-slot="3">查看存档</button>
+          </div>
+        </div>
+        </div>
+      <!-- 内嵌存档槽已移除，改为通过“加载游戏/存档”按钮打开弹窗 -->
+      <div class="save-slot-hint" id="mm-slot-hint">选择一个槽位进行存档或读取</div>
+    </div>
+    <button class="menu-btn" id="mm-settings-btn">
+      <span class="mbtn-icon">⚙️</span>
+      <span class="mbtn-label" id="mm-settings-label">设置</span>
+    </button>
+    <div class="mainmenu-footer" id="mm-footer">© 秘香奇谭 · 传世香调故事集</div>
+  </div>
+</div>
+
+<div class="screen" id="screen-intro"><div class="letter-box"><div class="letter-title" id="intro-title">✧ 致调香学徒 ✧</div><p id="intro-desc">地下黑市的秘香实验室，每一瓶香水都是故事的解药。</p><div class="tutorial-hint" id="intro-hint"><strong>📜 秘香奇谭 · 传世香调故事集</strong><br>✨ 每款传世香调都有200字完整故事，解锁时显示概括<br>💾 手动存档/读档系统，进度永不丢失<br>❓ 隐藏成就提示极度模糊，充满神秘感<br>🎭 30+成就包含整活梗</div><button class="big-btn" id="start-game-btn">⟡ 展开羊皮卷 ⟡</button><button class="big-btn outline" id="back-to-menu-btn" style="margin-top:0;">◀ 返回主菜单</button></div></div>
+
+<div class="screen" id="screen-continue-banner"><div class="panel-box continue-banner"><div class="unlock-graphic">✨</div><div class="banner-title" id="continue-title">🔮 继续旅程</div><div class="banner-text" id="continue-text">唤醒记忆，重返午夜工坊。</div><div class="banner-summary" id="continue-summary">当前存档：第 1 天，200 🪙</div><button class="big-btn outline continue-confirm-btn" id="continue-confirm-btn">进入工坊</button></div></div>
+
+<div class="settings-modal" id="settings-modal">
+  <div class="settings-box">
+    <h3 id="stg-title">⚙️ 设置</h3>
+    <div class="setting-row">
+      <div class="setting-label"><span>🌐</span> <span id="stg-lang-label">语言 / Language</span></div>
+      <div class="lang-picker">
+        <button class="lang-opt" id="lang-zh">中文</button>
+        <button class="lang-opt" id="lang-en">EN</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label"><span>🔊</span> <span id="stg-sfx-label">音效</span></div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="sfx-toggle" checked>
+        <span class="toggle-track"></span>
+      </label>
+    </div>
+    <div class="setting-row">
+      <div class="setting-label"><span>✨</span> <span id="stg-particles-label">粒子特效</span></div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="particles-toggle" checked>
+        <span class="toggle-track"></span>
+      </label>
+    </div>
+    <div class="setting-row" id="stg-danger-row">
+      <div class="setting-label"><span>🗑️</span> <span id="stg-reset-label">清除存档</span></div>
+      <button class="small-btn" id="stg-reset-btn" style="border-color:#9e3a3a; color:#e08080;">危险操作</button>
+    </div>
+    <button class="big-btn settings-close" id="stg-close-btn">✓ 确认</button>
+  </div>
+</div>
+
+<div class="modal" id="tutorial-modal"><div class="panel-box tutorial-panel"><h2 class="panel-title" id="tutorial-title">📜 调香指引</h2><p class="tutorial-text" id="tutorial-text">在每位客人进门后，先听他的故事，再选3种香料调配香水。成功调香可解锁笔记与成就，记得随时保存进度。</p><button class="big-btn" id="tutorial-confirm-btn">开始接客</button></div></div>
+
+<div class="screen" id="screen-night-hub"><div class="panel-box"><h2 class="panel-title" style="font-size:1.8rem;">🌙 深夜工坊</h2><button class="big-btn" id="shop-btn"><i class="fas fa-hand-holding-usd"></i> 黑市·互动谈判</button><button class="big-btn" id="stock-btn"><i class="fas fa-chart-line"></i> 香料证券 & K线</button><button class="big-btn" id="night-lab-btn"><i class="fas fa-flask"></i> 私人调香研发</button><button class="big-btn outline" id="archive-btn"><i class="fas fa-scroll"></i> 调香笔记</button><button class="big-btn outline" id="next-day-btn"><i class="fas fa-sun"></i> 休憩·进入下一天</button><div class="save-load-bar"><button class="small-btn" id="save-toggle-btn">💾 存档选项</button><div class="save-actions hidden"><button class="small-btn" id="manual-save">💾 手动存档</button><button class="small-btn" id="manual-load">📀 读取存档</button></div></div><div class="save-slot-panel night-hub"><div class="save-slot-title">当前存档槽</div><div class="save-slot-row"><div class="save-slot-item"><div class="save-card small" data-slot="1"><div class="save-card-top"><div class="save-card-title">槽 1</div><div class="save-card-meta-icons"><button class="small-btn save-slot-lock-btn" id="nh-save-slot-lock-1" data-slot="1">🔓</button><button class="small-btn save-slot-delete-btn" data-slot="1">🗑️</button></div></div><div class="save-card-summary" id="nh-save-slot-summary-1">暂无存档</div><button class="big-btn outline save-slot-btn save-slot-open-btn" data-slot="1">查看</button></div></div><div class="save-slot-item"><div class="save-card small" data-slot="2"><div class="save-card-top"><div class="save-card-title">槽 2</div><div class="save-card-meta-icons"><button class="small-btn save-slot-lock-btn" id="nh-save-slot-lock-2" data-slot="2">🔓</button><button class="small-btn save-slot-delete-btn" data-slot="2">🗑️</button></div></div><div class="save-card-summary" id="nh-save-slot-summary-2">暂无存档</div><button class="big-btn outline save-slot-btn save-slot-open-btn" data-slot="2">查看</button></div></div><div class="save-slot-item"><div class="save-card small" data-slot="3"><div class="save-card-top"><div class="save-card-title">槽 3</div><div class="save-card-meta-icons"><button class="small-btn save-slot-lock-btn" id="nh-save-slot-lock-3" data-slot="3">🔓</button><button class="small-btn save-slot-delete-btn" data-slot="3">🗑️</button></div></div><div class="save-card-summary" id="nh-save-slot-summary-3">暂无存档</div><button class="big-btn outline save-slot-btn save-slot-open-btn" data-slot="3">查看</button></div></div></div><div class="save-slot-hint night" id="nh-slot-hint">当前槽：1 · 暂无存档</div></div><button class="big-btn outline" style="border-color:#9e6b3e; margin-top:18px;" id="nighthub-exit-btn">◀ 返回主菜单</button><button class="big-btn outline" style="border-color:#9e6b3e; margin-top:18px;" id="reset-game-btn">♢ 重置世界 ♢</button></div></div>
+
+<div class="screen" id="screen-game"><div class="vn-container" id="vn-box"><div class="npc-avatar" id="npc-avatar">✨</div><div class="dialogue-box"><div class="npc-name" id="npc-name">访客</div><div class="npc-text narration" id="npc-text">等待故事...</div></div></div><div class="lab-container"><button class="small-btn" id="game-settings-btn" style="position:absolute; right:14px; top:12px; z-index:10; border-color:#D4AF37;">⚙️</button><div id="lab-header" style="display:none;"></div><div class="flask-body" id="flask"><div class="liquid" id="liquid"></div></div><div class="rack-row" id="rack"></div><div style="display: flex; gap: 14px;"><button class="big-btn" style="flex:2;" id="main-btn">👂 倾听故事</button><button class="big-btn outline" style="flex:1;" id="reset-btn" disabled>🧴 清洗</button></div><button id="exit-lab-btn" class="big-btn outline" style="margin-top: 15px;">◀ 返回主菜单</button></div></div>
+
+<div class="screen" id="screen-night-lab"><div class="lab-container"><h2 style="color:#D4AF37; margin-bottom:20px;">🧪 私人调香研发室</h2><div class="flask-body" id="night-flask"><div class="liquid" id="night-liquid"></div></div><div class="rack-row" id="night-rack"></div><div style="display: flex; gap: 14px;"><button class="big-btn" style="flex:2;" id="night-mix-btn">🧪 调制香水</button><button class="big-btn outline" style="flex:1;" id="night-reset-btn">🧴 清空烧瓶</button></div><button class="big-btn outline" id="exit-night-lab" style="margin-top: 15px;">◀ 返回工坊</button></div></div>
+
+<div class="screen" id="screen-shop"><div class="panel-box"><h2 class="panel-title">🛒 秘香黑市</h2><div id="negotiate-counter" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;"><span id="nego-span-label">今日剩余砍价: <span id="nego-left">3</span></span><div class="sort-bar"><button class="sort-btn" data-sort="asc">💰 价格 ↑</button><button class="sort-btn" data-sort="desc">💰 价格 ↓</button></div></div><div class="shop-grid" id="shop-items"></div><button class="big-btn outline" id="back-from-shop">◀ 返回</button></div></div>
+
+<div class="screen" id="screen-stock"><div class="panel-box"><h2 class="panel-title">📊 香料交易所</h2><div id="stock-list" class="stock-panel"></div><div class="chart-container"><canvas id="klineCanvas" width="400" height="150" style="width:100%; height:150px;"></canvas></div><div><button class="big-btn outline" id="refresh-stock-btn">🔄 模拟波动</button><button class="big-btn outline" id="back-from-stock">◀ 返回</button></div></div></div>
+
+<div class="screen" id="screen-archive"><div class="panel-box"><h2 class="panel-title">📖 调香笔记</h2><div class="archive-tab-row"><button class="tab-btn archive-tab-btn" data-tab="secret">✨ 传世名香</button><button class="tab-btn archive-tab-btn" data-tab="custom">💫 我的特调</button><button class="tab-btn archive-tab-btn" data-tab="achieve">🏆 荣耀成就</button></div><div id="archive-list" style="max-height: 320px; overflow-y: auto;"></div><button class="big-btn outline" id="close-archive">合上笔记</button></div></div>
+
+<div class="modal" id="result-modal"><div class="panel-box"><h2 id="res-title">✨ 新香诞生</h2><p id="res-desc" style="margin: 15px 0;"></p><div id="custom-name-box" class="hide"><input type="text" id="custom-name-input" placeholder="为香水命名..." style="background:#1e1f2c; border:1px solid #d4af37; color:white; padding:8px; border-radius:40px; width:100%;"></div><div class="custom-buttons" style="display:flex; gap:12px; margin-top:12px;"><button class="big-btn" id="save-custom">💾 收藏笔记</button><button class="big-btn danger" id="discard-custom">🗑️ 倒掉</button></div><button class="big-btn" id="modal-close" style="background:#555;">关闭</button></div></div>
+<div class="modal" id="save-card-modal"><div class="panel-box save-card-panel"><div class="save-card-title" id="save-card-modal-title">存档槽 1</div><div class="save-card-lockline" id="save-card-modal-lock">🔓 未锁定</div><div class="save-card-detail" id="save-card-modal-detail">第 1 天 · 200 🪙</div><div class="save-card-story" id="save-card-modal-story">点击“保存”或“读取”以管理存档，锁定后可保护当前存档不被覆盖。</div><div class="save-card-actions"><button class="big-btn" id="save-card-save-btn">保存</button><button class="big-btn outline" id="save-card-load-btn">读取</button></div><div class="save-card-controls"><button class="small-btn" id="save-card-lock-btn">锁定</button><button class="small-btn" id="save-card-delete-btn">删除</button></div><button class="big-btn outline" id="save-card-close-btn">关闭</button></div></div>
+<!-- Save picker modal used from main menu and in-game -->
+<div class="modal" id="save-picker-modal"><div class="panel-box"><h2 class="panel-title" id="save-picker-title">存档</h2><div class="save-slot-row picker" id="save-picker-row">
+  <div class="save-slot-item picker"><div class="save-card small save-picker-card" data-slot="1"><div class="save-card-left"><div class="save-card-title">槽 1</div><div class="save-card-summary" id="picker-save-slot-summary-1">暂无存档</div></div><div class="save-card-actions-row"><div class="save-card-meta-icons"><button class="small-btn save-slot-lock-btn" id="picker-save-slot-lock-1" data-slot="1">🔓</button><button class="small-btn save-slot-delete-btn" data-slot="1">🗑️</button></div><div class="save-slot-actions"><button class="small-btn outline save-slot-action-btn save-slot-load-btn" data-slot="1">读取</button><button class="small-btn outline save-slot-action-btn save-slot-overwrite-btn" data-slot="1">覆盖</button></div></div></div></div>
+  <div class="save-slot-item picker"><div class="save-card small save-picker-card" data-slot="2"><div class="save-card-left"><div class="save-card-title">槽 2</div><div class="save-card-summary" id="picker-save-slot-summary-2">暂无存档</div></div><div class="save-card-actions-row"><div class="save-card-meta-icons"><button class="small-btn save-slot-lock-btn" id="picker-save-slot-lock-2" data-slot="2">🔓</button><button class="small-btn save-slot-delete-btn" data-slot="2">🗑️</button></div><div class="save-slot-actions"><button class="small-btn outline save-slot-action-btn save-slot-load-btn" data-slot="2">读取</button><button class="small-btn outline save-slot-action-btn save-slot-overwrite-btn" data-slot="2">覆盖</button></div></div></div></div>
+  <div class="save-slot-item picker"><div class="save-card small save-picker-card" data-slot="3"><div class="save-card-left"><div class="save-card-title">槽 3</div><div class="save-card-summary" id="picker-save-slot-summary-3">暂无存档</div></div><div class="save-card-actions-row"><div class="save-card-meta-icons"><button class="small-btn save-slot-lock-btn" id="picker-save-slot-lock-3" data-slot="3">🔓</button><button class="small-btn save-slot-delete-btn" data-slot="3">🗑️</button></div><div class="save-slot-actions"><button class="small-btn outline save-slot-action-btn save-slot-load-btn" data-slot="3">读取</button><button class="small-btn outline save-slot-action-btn save-slot-overwrite-btn" data-slot="3">覆盖</button></div></div></div></div>
+</div><div style="margin-top:12px;"><button class="big-btn outline" id="save-picker-close">关闭</button></div></div></div>
+<div class="achieve-toast" id="achieve-toast"><i class="fas fa-medal"></i><div><div id="achieve-toast-title">✦ 成就解锁 ✦</div><div id="achieve-name"></div></div></div>
+
+<script>
+  // ================= 音效系统 =================
+  let audioCtx = null;
+  function initAudio() { if(!audioCtx && window.AudioContext) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+  function playMixSound() { if(!State.sfxEnabled) return; if(audioCtx?.state === 'suspended') audioCtx.resume(); try { let osc = audioCtx.createOscillator(); let gain = audioCtx.createGain(); osc.type = 'sine'; osc.frequency.value = 800; gain.gain.value = 0.3; osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3); osc.stop(audioCtx.currentTime + 0.3); } catch(e){} }
+  function playSuccessSound() { if(!State.sfxEnabled) return; if(audioCtx?.state === 'suspended') audioCtx.resume(); try { let osc = audioCtx.createOscillator(); let gain = audioCtx.createGain(); osc.type = 'triangle'; osc.frequency.value = 1200; gain.gain.value = 0.2; osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.4); osc.stop(audioCtx.currentTime + 0.4); } catch(e){} }
+  function playFailSound() { if(!State.sfxEnabled) return; if(audioCtx?.state === 'suspended') audioCtx.resume(); try { let osc = audioCtx.createOscillator(); let gain = audioCtx.createGain(); osc.type = 'sawtooth'; osc.frequency.value = 200; gain.gain.value = 0.2; osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5); osc.stop(audioCtx.currentTime + 0.5); } catch(e){} }
+  function playCoinSound() { if(!State.sfxEnabled) return; if(audioCtx?.state === 'suspended') audioCtx.resume(); try { let osc = audioCtx.createOscillator(); let gain = audioCtx.createGain(); osc.type = 'sine'; osc.frequency.value = 1000; gain.gain.value = 0.15; osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.2); osc.stop(audioCtx.currentTime + 0.2); } catch(e){} }
+
+  // ================= 翻译字典库 =================
+  const T = {
+    zh: {
+      introTitle: "✧ 致调香学徒 ✧",
+      introDesc: "地下黑市的秘香实验室，每一瓶香水都是故事的解药。",
+      tutorialHint: "<strong>📜 秘香奇谭 · 传世香调故事集</strong><br>✨ 每款传世香调都有200字完整故事，解锁时显示概括<br>💾 手动存档/读档系统，进度永不丢失<br>❓ 隐藏成就提示极度模糊，充满神秘感<br>🎭 30+成就包含整活梗",
+      startBtn: "⟡ 展开羊皮卷 ⟡",
+      workshopTitle: "🌙 深夜工坊",
+      shopBtn: "<i class='fas fa-hand-holding-usd'></i> 黑市·互动谈判",
+      stockBtn: "<i class='fas fa-chart-line'></i> 香料证券 & K线",
+      labBtn: "<i class='fas fa-flask'></i> 私人调香研发",
+      notesBtn: "<i class='fas fa-scroll'></i> 调香笔记",
+      nextDayBtn: "<i class='fas fa-sun'></i> 休憩·进入下一天",
+      saveBtn: "💾 手动存档",
+      loadBtn: "📀 读取存档",
+      overwriteBtn: "覆盖存档",
+      resetWorldBtn: "♢ 重置世界 ♢",
+      listenStory: "👂 倾听故事",
+      cleanBtn: "🧴 清洗",
+      exitLab: "🚪 退出实验室",
+      nightLabTitle: "🧪 私人调香研发室",
+      mixBtn: "🧪 调制香水",
+      clearFlask: "🧴 清空烧瓶",
+      backBtn: "◀ 返回",
+      blackMarketTitle: "🛒 秘香黑市",
+      negoLeft: "今日剩余砍价: ",
+      priceAsc: "💰 价格 ↑",
+      priceDesc: "💰 价格 ↓",
+      exchangeTitle: "📊 香料交易所",
+      realtimeStock: "💹 实时股价",
+      refreshMarket: "🔄 模拟波动",
+      notesTitle: "📖 调香笔记",
+      tabSecret: "✨ 传世名香",
+      tabCustom: "💫 我的特调",
+      tabAchieve: "🏆 荣耀成就",
+      closeNotes: "合上笔记",
+      wantsPotions: "希望能有一款契合心境的香水。",
+      uniqueMemory: "独特的香气记忆。",
+      waitingStory: "等待故事...",
+      visitor: "访客",
+      enterShop: "推门而入。",
+      leaveGood: "客人满意离去。",
+      leaveBad: "客人愤怒离开。",
+      mix03: "⚗️ 开始调配",
+      close: "关闭",
+      pourOut: "🗑️ 倒掉",
+      collectNotes: "💾 收藏笔记",
+      nameYourPotion: "为香水命名...",
+      unknownPotion: "🔮 未知秘药",
+      formula: "配方：",
+      newScentBorn: "✨ 新香诞生",
+      achieveUnlocked: "✦ 成就解锁 ✦",
+      wandererMerchant: "🧙‍♂️ 流浪商人",
+      buyRecipe: "购买配方",
+      stayDays: "⏳ 停留 {d} 天",
+      min50gold: "最低50金币",
+      insufficientGold: "金币不足",
+      buySuccess: "买入成功",
+      sellSuccess: "卖出",
+      noPosition: "无持仓",
+      marketUpdated: "市场已更新",
+      pleaseSelect3: "请先选择3种香料",
+      discoveredSecret: "✨ 发现传世名香：",
+      fullStoryRecorded: "完整故事已收录于调香笔记",
+      againMixed: "📜 再次调配出",
+      inputName: "请输入名字",
+      savedSuccess: "已收藏",
+      pouredOutMsg: "倒掉了",
+      saveSuccessMsg: "💾 手动存档成功！",
+      loadSuccessMsg: "📀 读取存档成功！",
+      saveCorrupted: "存档损坏",
+      noSave: "无存档",
+      perfect: "✨ 完美！",
+      satisfactory: "👍 尚可",
+      disgusted: "💀 客人作呕！",
+      sendOff: "🚪 送客",
+      closingUp: "🌜 打烊休整",
+      nextCustomer: "👥 接待下一位",
+      contestTitle: "🏆 香水评鉴会结果！",
+      contestWinMsg: "您提交的「{p}」获得评委青睐！\n奖金：{r} 金币",
+      contestNoPotion: "评鉴会今日举行，但您没有可提交的私人香水...",
+      dayPrefix: "🌙 Day ",
+      heldToday: "🏆 评鉴今日!",
+      heldInDays: "🏆 评鉴 {d}天后",
+      heldTBD: "🏆 待定",
+      wandererDays: "🧙 流浪 {d}天",
+      wandererUnknown: "🧙 未知",
+      ownedText: "持有",
+      vaultText: "✓ 已收入秘库",
+      negotiateBtn: "🤝 谈判",
+      directBuyBtn: "直接购",
+      mmNewGame: "新游戏",
+      mmContinue: "继续游戏",
+      mmSettings: "设置",
+      mmNoSave: "暂无存档",
+      mmSaveDay: "第 {d} 天存档",
+      mmFooter: "© 秘香奇谭 · 传世香调故事集",
+      stgTitle: "⚙️ 设置",
+      stgLang: "语言",
+      stgSfx: "音效",
+      stgParticles: "粒子特效",
+      stgReset: "清除存档",
+      stgResetDanger: "危险操作",
+      stgConfirm: "✓ 确认",
+      stgResetConfirm: "彻底删除存档？此操作不可撤销。",
+      loadingNew: "正在铺开羊皮卷...",
+      loadingContinue: "香气唤醒记忆...",
+      continueBannerTitle: "🔮 继续旅程",
+      continueBannerText: "唤醒记忆，重返午夜工坊。",
+      continueConfirmBtn: "进入工坊",
+      tutorialTitle: "📜 调香指引",
+      tutorialText: "在每位客人进门后，先听他的故事，再选3种香料调配香水。成功调香可解锁笔记与成就，记得随时保存进度。",
+      tutorialButton: "开始接客",
+      saveMenuToggle: "💾 存档选项",
+      backToMenu: "◀ 返回主菜单"
+    },
+    en: {
+      introTitle: "✧ To the Apprentice Perfumer ✧",
+      introDesc: "In the secret underground black market lab, every bottle of perfume is a remedy for a story.",
+      tutorialHint: "<strong>📜 Secret Fragrance Legends · Scent Stories</strong><br>✨ Each masterpiece has a full 200-word story, showing a summary upon unlock.<br>💾 Manual Save/Load system ensures your progress is never lost.<br>❓ Hidden achievements have extremely vague hints for extra mystery.<br>🎭 30+ achievements packed with fun references.",
+      startBtn: "⟡ Unroll the Parchment ⟡",
+      workshopTitle: "🌙 Midnight Workshop",
+      shopBtn: "<i class='fas fa-hand-holding-usd'></i> Black Market · Haggle",
+      stockBtn: "<i class='fas fa-chart-line'></i> Scent Stocks & K-Line",
+      labBtn: "<i class='fas fa-flask'></i> Private Scent Lab",
+      notesBtn: "<i class='fas fa-scroll'></i> Perfume Notes",
+      nextDayBtn: "<i class='fas fa-sun'></i> Rest · Next Day",
+      saveBtn: "💾 Manual Save",
+      loadBtn: "📀 Manual Load",
+      overwriteBtn: "Overwrite",
+      saveMenuToggle: "💾 Save Options",
+      resetWorldBtn: "♢ Reset World ♢",
+      listenStory: "👂 Listen to Story",
+      cleanBtn: "🧴 Clean",
+      exitLab: "🚪 Exit Lab",
+      nightLabTitle: "🧪 Private Research Lab",
+      mixBtn: "🧪 Mix Perfume",
+      clearFlask: "🧴 Clear Flask",
+      backBtn: "◀ Back",
+      blackMarketTitle: "🛒 Secret Black Market",
+      negoLeft: "Haggling left today: ",
+      priceAsc: "💰 Price ↑",
+      priceDesc: "💰 Price ↓",
+      exchangeTitle: "📊 Scent Exchange",
+      realtimeStock: "💹 Live Stock Prices",
+      refreshMarket: "🔄 Simulate Fluctuation",
+      notesTitle: "📖 Perfuming Notes",
+      tabSecret: "✨ Masterpieces",
+      tabCustom: "💫 My Blends",
+      tabAchieve: "🏆 Achievements",
+      closeNotes: "Close Notebook",
+      wantsPotions: "Hoping to find a perfume that matches the mood.",
+      uniqueMemory: "A unique olfactory memory.",
+      waitingStory: "Waiting for a story...",
+      visitor: "Visitor",
+      enterShop: "stepped through the door.",
+      leaveGood: "The guest left satisfied.",
+      leaveBad: "The guest left in anger.",
+      mix03: "⚗️ Start Blending",
+      close: "Close",
+      pourOut: "🗑️ Pour Out",
+      collectNotes: "💾 Collect to Notes",
+      nameYourPotion: "Name your perfume...",
+      unknownPotion: "🔮 Unknown Elixir",
+      formula: "Formula: ",
+      newScentBorn: "✨ New Scent Born",
+      achieveUnlocked: "✦ Achievement Unlocked ✦",
+      wandererMerchant: "🧙‍♂️ Wandering Merchant",
+      buyRecipe: "Buy Recipe",
+      stayDays: "⏳ Stays for {d} day(s)",
+      min50gold: "Minimum 50 gold",
+      insufficientGold: "Insufficient gold",
+      buySuccess: "Successfully Bought",
+      sellSuccess: "Sold",
+      noPosition: "No position",
+      marketUpdated: "Market Updated",
+      pleaseSelect3: "Please select 3 ingredients first",
+      discoveredSecret: "✨ Discovered Masterpiece: ",
+      fullStoryRecorded: "Full story has been recorded in your Perfume Notes",
+      againMixed: "📜 Blended again: ",
+      inputName: "Please enter a name",
+      savedSuccess: "Collected",
+      pouredOutMsg: "Poured out",
+      saveSuccessMsg: "💾 Manual save successful!",
+      loadSuccessMsg: "📀 Manual load successful!",
+      saveCorrupted: "Save file corrupted",
+      noSave: "No save file found",
+      perfect: "✨ Perfect! ",
+      satisfactory: "👍 Acceptable ",
+      disgusted: "💀 Guest is Disgusted! ",
+      sendOff: "🚪 See Guest Off",
+      closingUp: "🌜 Closing for Night",
+      nextCustomer: "👥 Next Customer",
+      contestTitle: "🏆 Scent Exhibition Results!",
+      contestWinMsg: "Your blend \"{p}\" caught the judges' eyes!\nPrize: {r} Gold",
+      contestNoPotion: "The exhibition is held today, but you have no custom perfume to submit...",
+      dayPrefix: "🌙 Day ",
+      heldToday: "🏆 Exhibition Today!",
+      heldInDays: "🏆 Exhibition in {d}d",
+      heldTBD: "🏆 TBD",
+      wandererDays: "🧙 Nomad {d}d",
+      wandererUnknown: "🧙 Unknown",
+      ownedText: "Owned",
+      vaultText: "✓ In Vault",
+      negotiateBtn: "🤝 Haggle",
+      directBuyBtn: "Buy Now",
+      mmNewGame: "New Game",
+      mmContinue: "Continue",
+      mmSettings: "Settings",
+      mmNoSave: "No save found",
+      mmSaveDay: "Day {d} save",
+      mmFooter: "© Secret Fragrance Legends",
+      stgTitle: "⚙️ Settings",
+      stgLang: "Language",
+      stgSfx: "Sound Effects",
+      stgParticles: "Particle Effects",
+      stgReset: "Clear Save Data",
+      stgResetDanger: "Danger Zone",
+      stgConfirm: "✓ Confirm",
+      stgResetConfirm: "Permanently delete save? This cannot be undone.",
+      loadingNew: "Unrolling the parchment...",
+      loadingContinue: "Fragrance awakens memories...",
+      continueBannerTitle: "🔮 Resume Your Journey",
+      continueBannerText: "Awaken the scented memories and return to the midnight workshop.",
+      continueConfirmBtn: "Enter Workshop",
+      saveMenuToggle: "💾 Save Options",
+      backToMenu: "◀ Back to Menu"
+    }
+  };
+
+  // ================= 香料库 =================
+  const INGS = [
+    { id: 'lemon', name: '柠檬', nameEn: 'Lemon', icon: '🍋', color: '#f9e45b', tags: ['fresh','citrus'], price: 0 },
+    { id: 'rose', name: '玫瑰', nameEn: 'Rose', icon: '🌹', color: '#f4acb7', tags: ['floral','romantic'], price: 0 },
+    { id: 'cedar', name: '雪松', nameEn: 'Cedar', icon: '🪵', color: '#aa8c6e', tags: ['woody','calm'], price: 0 },
+    { id: 'water', name: '纯水', nameEn: 'Pure Water', icon: '💧', color: '#7fcdff', tags: ['neutral','fresh'], price: 0 },
+    { id: 'orange', name: '甜橙', nameEn: 'Orange', icon: '🍊', color: '#ffb347', tags: ['citrus','sweet'], price: 35 },
+    { id: 'mint', name: '薄荷', nameEn: 'Mint', icon: '🌿', color: '#9bdd7c', tags: ['fresh','cold'], price: 35 },
+    { id: 'apple', name: '苹果', nameEn: 'Apple', icon: '🍎', color: '#ff8c7a', tags: ['fruity','sweet'], price: 45 },
+    { id: 'lavender', name: '薰衣草', nameEn: 'Lavender', icon: '🌸', color: '#c38fff', tags: ['floral','calm'], price: 60 },
+    { id: 'jasmine', name: '茉莉', nameEn: 'Jasmine', icon: '🌼', color: '#fff0b5', tags: ['floral','elegant'], price: 90 },
+    { id: 'vanilla', name: '香草', nameEn: 'Vanilla', icon: '🍦', color: '#fce883', tags: ['sweet','warm'], price: 85 },
+    { id: 'salt', name: '海盐', nameEn: 'Sea Salt', icon: '🧂', color: '#c0dfd9', tags: ['cold','ocean'], price: 110 },
+    { id: 'pepper', name: '粉红胡椒', nameEn: 'Pink Pepper', icon: '🌶️', color: '#e7a07b', tags: ['spicy','warm'], price: 130 },
+    { id: 'coffee', name: '咖啡', nameEn: 'Coffee', icon: '☕', color: '#956b43', tags: ['bitter','warm'], price: 160 },
+    { id: 'musk', name: '麝香', nameEn: 'Musk', icon: '🦌', color: '#e2b4bd', tags: ['animal','sexy'], price: 320 },
+    { id: 'oud', name: '沉香', nameEn: 'Oud', icon: '🌲', color: '#5e4b3c', tags: ['woody','smoke','dark'], price: 850 },
+    { id: 'ambergris', name: '龙涎香', nameEn: 'Ambergris', icon: '🐋', color: '#e8dec9', tags: ['ocean','elegant'], price: 1600 },
+    { id: 'saffron', name: '藏红花', nameEn: 'Saffron', icon: '🌺', color: '#e84393', tags: ['spicy','exotic'], price: 2700 },
+    { id: 'tobacco', name: '烟草', nameEn: 'Tobacco', icon: '🚬', color: '#b87333', tags: ['smoke','warm','dark'], price: 1200 },
+    { id: 'honey', name: '蜂蜜', nameEn: 'Honey', icon: '🍯', color: '#f5b041', tags: ['sweet','warm'], price: 400 },
+    { id: 'patchouli', name: '广藿香', nameEn: 'Patchouli', icon: '🍂', color: '#8B5A2B', tags: ['woody','dark','bitter'], price: 550 }
+  ];
+  
+  // ================= 传世名香 (完整故事200字) =================
+  const SECRETS = [
+    { id:'s1', combo:['lemon','rose','cedar'], name:'晨露玫瑰', nameEn:'Morning Dew Rose', price:6000,
+      fullStory:'传说在英伦古堡的花园里，每到黎明时分，沾着露水的玫瑰会在雪松的守护下绽放出第一缕芬芳。调香师艾米莉曾花了三年时间捕捉这个瞬间——柠檬的清新撕开晨雾，玫瑰的柔美如丝绸滑过指尖，而雪松的沉稳像老管家递上的绒毯。闻见它的人说，仿佛回到了16岁那年初恋的清晨，连空气都是微甜的。这款香水诞生于一个雨夜，艾米莉将三种原料混合的瞬间，窗外的雨竟然停了，月光透过云层洒在烧瓶上，液体呈现出琥珀色的光芒。后来她将这款香水献给了自己逝去的祖母，据说祖母生前最爱玫瑰园。',
+      fullStoryEn:'Legend says in the garden of an old British castle, at dawn, roses dripping with dew bloom under the guardianship of cedar. The perfumer Emily spent three years capturing this moment—lemon\'s freshness tears the mist, rose\'s elegance glides like silk, and cedar\'s stability acts like a warm blanket from an old butler. It feels like returning to the morning of first love at sixteen, where even the air is sweet. This fragrance was born on a rainy night; the moment Emily mixed them, the rain stopped, and moonlight illuminated the amber liquid.',
+      summary:'柠檬的清新撕开晨雾，玫瑰的柔美如丝绸滑过指尖，雪松的沉稳像老管家递上的绒毯。仿佛回到16岁那年初恋的清晨。',
+      summaryEn:'Lemon cuts the morning mist, rose glides like silk, and cedar stabilizes like a warm blanket. Relive the sweetness of first love at sixteen.' },
+    { id:'s2', combo:['salt','mint','ambergris'], name:'凛冬之海', nameEn:'Winter Sea', price:8000,
+      fullStory:'北海的渔夫们代代相传一个秘密：暴风雪过后的黎明，海浪会卷起一种特殊的龙涎香。冰岛诗人曾经描述：“那是维京海盗的叹息，薄荷的凉意刺入骨髓，盐粒在舌尖融化，而龙涎香像沉船宝藏的低吟。”一位老船长在海上漂流了四十天，濒死之际闻到了这种气息，他说那是大海在呼唤他回家。调制这款香水时，需要将海盐研磨成最细的粉末，在满月之夜加入薄荷精华，最后滴入龙涎香酊剂。闻过的人会感到内心长出钢铁般的孤傲，连眼泪都会被冻成冰晶，却又带着对远方归处的眷恋。',
+      fullStoryEn:'North Sea fishermen pass down a secret: at dawn after a blizzard, the waves wash up a rare ambergris. An Icelandic poet once wrote: "It is the sigh of Viking pirates, mint piercing the bone, salt melting on the tongue, and ambergris humming like sunken treasure." A captain drifting for forty days smelled this scent at death\'s door, calling him home. It brings iron-like solitude, yet holds a deep longing for a distant destination.',
+      summary:'薄荷凉意刺骨，海盐咸涩如泪，龙涎香如沉船宝藏的低吟。维京海盗的叹息，冷冽中带着归乡的眷恋。',
+      summaryEn:'Bone-chilling mint, tear-like sea salt, and ambergris whispering like sunken treasure. A Viking\'s sigh, cold yet longing for home.' },
+    { id:'s3', combo:['musk','rose','vanilla'], name:'丝绒暗夜', nameEn:'Velvet Dark Night', price:7000,
+      fullStory:'19世纪巴黎歌剧院的地下室，一名神秘舞姬调制了这款香水。麝香的野性像后台闪烁的烛火，玫瑰的妩媚是红裙摆动的涟漪，香草的甜美则是深夜散场后的残温。据说闻过的人会梦见自己站在空无一人的舞台中央，聚光灯下，魅影在耳边低语：“今夜，你是主角。”舞姬的真名早已被遗忘，但她留下的配方却藏在歌剧院的一本羊皮日记中。调制时需要等到午夜钟声敲响，将玫瑰精油与麝香混合后静置49天，最后加入香草豆荚提取物。这款香水被誉为“危险之香”，因为据说使用它的人会获得一种无法抗拒的魅惑力。',
+      fullStoryEn:'In the basement of a 19th-century Paris opera house, a mysterious dancer created this scent. Wild musk mimics flickering candles backstage, voluptuous rose evokes a spinning red skirt, and sweet vanilla holds the residual warmth after the crowd leaves. It is said that whoever smells it will dream of standing under the spotlight alone while a phantom whispers. Known as the "Fragrance of Danger," it grants irresistible allure.',
+      summary:'麝香的野性如烛火摇曳，玫瑰的妩媚似红裙飘动，香草的甜美是散场后的余温。午夜歌剧院的魅影诱惑。',
+      summaryEn:'Wild musk like flickering candlelight, charming rose like a swaying red skirt, and sweet vanilla like the warmth after the show. Phantom\'s late-night invitation.' },
+    { id:'s4', combo:['coffee','vanilla','cedar'], name:'慵懒周末', nameEn:'Lazy Weekend', price:5500,
+      fullStory:'阿姆斯特丹的运河边，有一家只在周日营业的咖啡书店。老板将咖啡豆、香草荚和雪松木屑封存在琥珀瓶中。初闻是现磨咖啡的微苦，随后香草的甜糯像翻开的精装书页，尾调雪松的宁静如斜照进屋的阳光。每一个闻到它的人都想起不需要早起的周末，被子是暖的，猫趴在脚边。店主是一位退休的调香师，他说这款香水是他对慢生活的致敬。调制时需要将哥伦比亚咖啡豆冷泡72小时，提取出最纯粹的咖啡精华，再与马达加斯加香草和北非雪松油调配。许多人说，闻到这个味道就想立刻订一张飞往阿姆斯特丹的机票。',
+      fullStoryEn:'By the canals of Amsterdam, a Sunday-only cafe bookstore kept coffee beans, vanilla pods, and cedar shavings in amber jars. First comes the bitterness of fresh coffee, followed by sweet vanilla like flipped book pages, and a base of cedar like afternoon sun. Dedicated to every weekend you do not want to get out of bed—the blanket is warm, the cat is by your feet. A perfect homage to slow living.',
+      summary:'咖啡的微苦唤醒清晨，香草的甜糯如翻开的书页，雪松的宁静如周日斜阳。献给每一个不想起床的周末。',
+      summaryEn:'Bitter coffee wakes the morning, sweet vanilla smells like flipped book pages, and calm cedar shines like Sunday sunset. Dedicated to mornings in bed.' }
+  ];
+  
+  // ================= 成就 =================
+  const ACHIEVEMENTS = [
+    { id:'a1', name:'初出茅庐', nameEn:'Novice Mixer', desc:'完成第一次调香', descEn:'Complete your first mix', hint:null, check:s=>s.stats.mixCount>=1, hidden:false },
+    { id:'a2', name:'调香学徒', nameEn:'Apprentice Perfumer', desc:'累计调制10次', descEn:'Mix 10 times in total', hint:null, check:s=>s.stats.mixCount>=10, hidden:false },
+    { id:'a3', name:'调香狂魔', nameEn:'Mixing Maniac', desc:'累计调制30次', descEn:'Mix 30 times in total', hint:null, check:s=>s.stats.mixCount>=30, hidden:false },
+    { id:'a4', name:'百香之主', nameEn:'Master of 100 Scents', desc:'累计调制100次', descEn:'Mix 100 times in total', hint:null, check:s=>s.stats.mixCount>=100, hidden:false },
+    { id:'a5', name:'谈判鬼才', nameEn:'Haggling Guru', desc:'成功砍价8次', descEn:'Haggle successfully 8 times', hint:null, check:s=>s.stats.negotiateCount>=8, hidden:false },
+    { id:'a6', name:'点石成金', nameEn:'Midas Touch', desc:'单次股票盈利超800', descEn:'Earn over 800 profit from a single stock sale', hint:null, check:s=>s.stats.bigStockProfit>=800, hidden:false },
+    { id:'a7', name:'韭菜回忆', nameEn:'Market Casualty', desc:'股票单次亏损超300', descEn:'Lose over 300 from a single stock sale', hint:null, check:s=>s.stats.bigLoss>=300, hidden:false },
+    { id:'a8', name:'纯水战神', nameEn:'Hydro Warrior', desc:'连续3次只用纯水', descEn:'Use only pure water 3 times in a row', hint:null, check:s=>s.stats.waterWarrior>=3, hidden:false },
+    { id:'a9', name:'香菜退散', nameEn:'No Freshness Needed', desc:'累计10次避开清新', descEn:'Avoid using "fresh" elements 10 times', hint:null, check:s=>s.stats.avoidFreshCount>=10, hidden:false },
+    { id:'a10', name:'夜猫子', nameEn:'Night Owl', desc:'解锁3种传世香方', descEn:'Unlock 3 legendary masterpieces', hint:null, check:s=>s.stats.nightUnlocks>=3, hidden:false },
+    { id:'a11', name:'海王', nameEn:'Lord of the Ocean', desc:'使用海洋香料20次', descEn:'Use oceanic ingredients 20 times', hint:null, check:s=>s.stats.oceanUse>=20, hidden:false },
+    { id:'a12', name:'黑暗料理界', nameEn:'Catastrophic Mixer', desc:'客人愤怒离开8次', descEn:'Have a customer leave in total disgust 8 times', hint:null, check:s=>s.stats.badCount>=8, hidden:false },
+    { id:'a13', name:'全香料宗师', nameEn:'Grandmaster Collection', desc:'集齐所有香料', descEn:'Collect all 17 ingredients', hint:null, check:s=>s.inventory.length>=INGS.length, hidden:false },
+    { id:'a14', name:'倒掉大师', nameEn:'Disposal Master', desc:'倒掉香水超过10瓶', descEn:'Discard custom potions more than 10 times', hint:null, check:s=>s.stats.discardCount>=10, hidden:false },
+    { id:'a15', name:'传世收藏家', nameEn:'Ultimate Archivist', desc:'解锁所有传世名香', descEn:'Unlock all legendary fragrances', hint:null, check:s=>s.unlockedSecrets.length>=SECRETS.length, hidden:false },
+    { id:'a16', name:'评鉴会新星', nameEn:'Rising Star of Exhibition', desc:'获得评鉴会奖金', descEn:'Win bonus money at the fragrance exhibition', hint:null, check:s=>s.stats.contestWin>=1, hidden:false },
+    { id:'h1', name:'???', nameEn:'???', desc:'???', descEn:'???', hint:'某种液体的极致', hintEn:'The absolute extreme expression of a simple fluid', check:s=>s.stats.waterWarrior>=20, hidden:true },
+    { id:'h2', name:'???', nameEn:'???', desc:'???', descEn:'???', hint:'三朵花开', hintEn:'Three flowers blooming in unity', check:s=>{ let tags=[]; (s.lastMixSelected||[]).forEach(i=>tags.push(...i.tags)); return tags.filter(t=>t==='floral').length>=3; }, hidden:true },
+    { id:'h3', name:'???', nameEn:'???', desc:'???', descEn:'???', hint:'一无所有', hintEn:'Reaching absolute financial bottom', check:s=>s.stats.bankrupt>=1, hidden:true },
+    { id:'h4', name:'???', nameEn:'???', desc:'???', descEn:'???', hint:'四象归一', hintEn:'Harmonizing the four elemental tags at once', check:s=>{ let tags=[]; (s.lastMixSelected||[]).forEach(i=>tags.push(...i.tags)); return tags.includes('fresh')&&tags.includes('woody')&&tags.includes('ocean')&&tags.includes('floral'); }, hidden:true },
+    { id:'h5', name:'???', nameEn:'???', desc:'???', descEn:'???', hint:'连续完美', hintEn:'Achieving a streak of flawless marks', check:s=>s.stats.perfectStreak>=5, hidden:true },
+    { id:'h6', name:'???', nameEn:'???', desc:'???', descEn:'???', hint:'连续失败', hintEn:'A streak of absolute blending failures', check:s=>s.stats.failStreak>=5, hidden:true },
+    { id:'h7', name:'???', nameEn:'???', desc:'???', descEn:'???', hint:'大道至简', hintEn:'Unlocking 15 visible achievements to find absolute clarity', check:s=>s.unlockedAchieves.filter(a=>!a.startsWith('h')).length>=15, hidden:true }
+  ];
+
+  const TAG_STORIES = { fresh:'雨后的清新森林', citrus:'阳光明媚的果园', floral:'花田漫步的浪漫', woody:'古森林的沉静', sweet:'蜂蜜与焦糖的甜美', ocean:'悬崖边的海风', spicy:'东方集市的辛香', dark:'月夜古堡的神秘' };
+  const TAG_STORIES_EN = { fresh:'A fresh forest after rain', citrus:'A sunny vibrant orchard', floral:'A romantic stroll through flower fields', woody:'The peaceful serenity of ancient woods', sweet:'The rich sweetness of honey and caramel', ocean:'Invigorating sea breeze on a cliffside', spicy:'Exotic spices of an Eastern bazaar', dark:'The eerie mystery of a moonlit castle' };
+
+  function generateStoryFromTags(wants, lang){ 
+    if(!wants.length) return T[lang].wantsPotions; 
+    const dict = lang === 'zh' ? TAG_STORIES : TAG_STORIES_EN;
+    return dict[wants[0]] || T[lang].uniqueMemory; 
+  }
+
+  const CUSTOMER_NAMES = ["流浪法师","冷血刺客","暴发户商人","神秘女巫","吟游诗人","炼金术士","古董商人","贵族千金","海盗船长","赏金猎人","占星师","茶馆老板娘"];
+  const CUSTOMER_NAMES_EN = ["Wandering Mage","Cold Assassin","Wealthy Merchant","Mysterious Witch","Bard","Alchemist","Antique Dealer","Noble Lady","Pirate Captain","Bounty Hunter","Astrologer","Teahouse Owner"];
+  const CUSTOMER_ICONS = ["🔮","🗡️","💰","🧙","🎵","⚗️","📿","👸","🏴‍☠️","🤠","⭐","🍵"];
+  const WANT_TAGS = Object.keys(TAG_STORIES);
+
+  function randomCustomer(day){
+    let idx = Math.floor(Math.random() * CUSTOMER_NAMES.length);
+    let wants = [], avoids = [];
+    for(let i=0;i<Math.floor(Math.random()*2)+1;i++){ let t=WANT_TAGS[Math.floor(Math.random()*WANT_TAGS.length)]; if(!wants.includes(t)) wants.push(t); }
+    for(let i=0;i<Math.floor(Math.random()*2)+1;i++){ let t=WANT_TAGS[Math.floor(Math.random()*WANT_TAGS.length)]; if(!avoids.includes(t) && !wants.includes(t)) avoids.push(t); }
+    let basePay = 30 + Math.floor(day * 1.5) + Math.floor(Math.random() * 30);
+    return { idx, icon: CUSTOMER_ICONS[idx % CUSTOMER_ICONS.length], wants, avoids, pay: Math.min(280, basePay) };
+  }
+
+  function getCustomerText(cust, lang) {
+    let name = lang === 'zh' ? CUSTOMER_NAMES[cust.idx] : CUSTOMER_NAMES_EN[cust.idx];
+    let enter = lang === 'zh' ? `${name}推门而入。` : `${name} stepped inside.`;
+    let text = generateStoryFromTags(cust.wants, lang);
+    let leaveGood = lang === 'zh' ? "客人满意离去。" : "The guest left satisfied.";
+    let leaveBad = lang === 'zh' ? "客人愤怒离开。" : "The guest left in anger.";
+    return { name, enter, text, leaveGood, leaveBad };
+  }
+
+  const STOCK_NAMES = {
+    "沉香玄机": { zh: "沉香玄机", en: "Oud Mystery" },
+    "龙涎幻梦": { zh: "龙涎幻梦", en: "Ambergris Dream" },
+    "藏红风暴": { zh: "藏红风暴", en: "Saffron Storm" }
+  };
+
+  let State = {
+    lang: 'zh',
+    mode:'DAY', day:1, gold:200, inventory:['lemon','rose','cedar','water','orange','mint','lavender'],
+    unlockedSecrets:[], customPotions:[], unlockedAchieves:[],
+    stats:{ mixCount:0, badCount:0, totalGold:200, bigStockProfit:0, negotiateCount:0, contestWin:0, waterWarrior:0, avoidFreshCount:0, nightUnlocks:0, oceanUse:0, discardCount:0, bigLoss:0, perfectStreak:0, failStreak:0, bankrupt:0, waterStreak:0 },
+    servedToday:0, maxPerDay:3, currentCust:null, selected:[], phase:'ENTRANCE', activeSaveSlot:1,
+    stocks:[{ id:"沉香玄机", price:88, owned:0, costBasis:0 },{ id:"龙涎幻梦", price:142, owned:0, costBasis:0 },{ id:"藏红风暴", price:225, owned:0, costBasis:0 }],
+    stockHistory:[], dailyNegotiateLeft:3, shopSortMode:'asc',
+    wandererSecret: null, wandererExpireDay: 0, contestNextDay: 0,
+    nightSelected: [], lastMixSelected: [],
+    sfxEnabled: true, particlesEnabled: true
+  };
+  let klineChart = null;
+  let currentSaveSlotModal = 1;
+
+  const SAVE_SLOT_COUNT = 3;
+  const SAVE_SLOT_KEY_PREFIX = 'hira_save_slot_';
+  const LOCK_KEY_PREFIX = 'hira_save_slot_lock_';
+  const LEGACY_SAVE_KEY = 'hira_final_v10';
+
+  function normalizeSaveSlot(slot) {
+    const parsed = Number(slot);
+    if (!Number.isFinite(parsed)) return 1;
+    return Math.min(SAVE_SLOT_COUNT, Math.max(1, Math.floor(parsed)));
+  }
+
+  function getSaveSlotKey(slot) {
+    return `${SAVE_SLOT_KEY_PREFIX}${normalizeSaveSlot(slot)}`;
+  }
+
+  function getSelectedSaveSlot() {
+    return normalizeSaveSlot(State.activeSaveSlot || 1);
+  }
+
+  function setSelectedSaveSlot(slot) {
+    State.activeSaveSlot = normalizeSaveSlot(slot);
+    updateSaveSlotUI();
+  }
+
+  function getSaveSlotData(slot) {
+    const key = getSaveSlotKey(slot);
+    const normalized = normalizeSaveSlot(slot);
+    if (localStorage.getItem(key)) return localStorage.getItem(key);
+    if (normalized === 1) return localStorage.getItem(LEGACY_SAVE_KEY);
+    return null;
+  }
+
+  function hasSlotData(slot) {
+    return !!getSaveSlotData(slot);
+  }
+
+  function getBestAvailableSaveSlot() {
+    const selected = getSelectedSaveSlot();
+    if (hasSlotData(selected)) return selected;
+    for (let i = 1; i <= SAVE_SLOT_COUNT; i += 1) {
+      if (hasSlotData(i)) return i;
+    }
+    return selected;
+  }
+
+  function getSaveSlotSummary(slot) {
+    const raw = getSaveSlotData(slot);
+    if (!raw) return null;
+    try {
+      const data = JSON.parse(raw);
+      return { day: Math.max(1, Number(data.day || 1)), gold: Math.floor(Number(data.gold || 0)) };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function updateStaticTexts() {
+    const l = State.lang;
+    document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
+
+    // Intro Screen
+    document.querySelector('#screen-intro .letter-title').innerHTML = T[l].introTitle;
+    document.querySelector('#screen-intro p').innerHTML = T[l].introDesc;
+    document.querySelector('#screen-intro .tutorial-hint').innerHTML = T[l].tutorialHint;
+    document.getElementById('start-game-btn').innerHTML = T[l].startBtn;
+
+    // Night Hub
+    document.querySelector('#screen-night-hub .panel-title').innerHTML = T[l].workshopTitle;
+    document.getElementById('shop-btn').innerHTML = T[l].shopBtn;
+    document.getElementById('stock-btn').innerHTML = T[l].stockBtn;
+    document.getElementById('night-lab-btn').innerHTML = T[l].labBtn;
+    document.getElementById('archive-btn').innerHTML = T[l].notesBtn;
+    document.getElementById('next-day-btn').innerHTML = T[l].nextDayBtn;
+    document.getElementById('manual-save').innerHTML = T[l].saveBtn;
+    document.getElementById('manual-load').innerHTML = T[l].loadBtn;
+    document.getElementById('reset-game-btn').innerHTML = T[l].resetWorldBtn;
+
+    // Night Lab
+    document.querySelector('#screen-night-lab h2').innerHTML = T[l].nightLabTitle;
+    document.getElementById('night-mix-btn').innerHTML = T[l].mixBtn;
+    document.getElementById('night-reset-btn').innerHTML = T[l].clearFlask;
+    document.getElementById('exit-night-lab').innerHTML = T[l].backBtn;
+
+    // Shop
+    document.querySelector('#screen-shop .panel-title').innerHTML = T[l].blackMarketTitle;
+    document.getElementById('back-from-shop').innerHTML = T[l].backBtn;
+    document.getElementById('nego-span-label').childNodes[0].textContent = T[l].negoLeft;
+    document.querySelectorAll('#screen-shop .sort-btn')[0].innerHTML = T[l].priceAsc;
+    document.querySelectorAll('#screen-shop .sort-btn')[1].innerHTML = T[l].priceDesc;
+
+    // Stock
+    document.querySelector('#screen-stock .panel-title').innerHTML = T[l].exchangeTitle;
+    document.getElementById('refresh-stock-btn').innerHTML = T[l].refreshMarket;
+    document.getElementById('back-from-stock').innerHTML = T[l].backBtn;
+
+    // Archive
+    document.querySelector('#screen-archive .panel-title').innerHTML = T[l].notesTitle;
+    document.querySelectorAll('#screen-archive .tab-btn')[0].innerHTML = T[l].tabSecret;
+    document.querySelectorAll('#screen-archive .tab-btn')[1].innerHTML = T[l].tabCustom;
+    document.querySelectorAll('#screen-archive .tab-btn')[2].innerHTML = T[l].tabAchieve;
+    document.getElementById('close-archive').innerHTML = T[l].closeNotes;
+
+    // Modals
+    document.getElementById('save-custom').innerHTML = T[l].collectNotes;
+    document.getElementById('discard-custom').innerHTML = T[l].pourOut;
+    document.getElementById('modal-close').innerHTML = T[l].close;
+    document.getElementById('custom-name-input').placeholder = T[l].nameYourPotion;
+    document.getElementById('achieve-toast-title').innerHTML = T[l].achieveUnlocked;
+
+    // Intro Screen
+    document.getElementById('intro-title').innerHTML = T[l].introTitle;
+    document.getElementById('intro-desc').innerHTML = T[l].introDesc;
+    document.getElementById('intro-hint').innerHTML = T[l].tutorialHint;
+    document.getElementById('start-game-btn').innerHTML = T[l].startBtn;
+    document.getElementById('back-to-menu-btn').innerHTML = T[l].backToMenu;
+
+    // Main Menu
+    document.getElementById('mm-newgame-label').textContent = T[l].mmNewGame;
+    document.getElementById('mm-continue-label').textContent = T[l].mmContinue;
+    document.getElementById('mm-settings-label').textContent = T[l].mmSettings;
+    document.getElementById('mm-footer').textContent = T[l].mmFooter;
+    updateSaveSlotUI();
+
+    // Settings modal
+    document.getElementById('stg-title').textContent = T[l].stgTitle;
+    document.getElementById('stg-sfx-label').textContent = T[l].stgSfx;
+    document.getElementById('stg-particles-label').textContent = T[l].stgParticles;
+    document.getElementById('stg-reset-label').textContent = T[l].stgReset;
+    document.getElementById('stg-reset-btn').textContent = T[l].stgResetDanger;
+    document.getElementById('stg-close-btn').textContent = T[l].stgConfirm;
+    document.getElementById('save-toggle-btn').textContent = T[l].saveMenuToggle;
+    // lang picker active state
+    document.getElementById('lang-zh').classList.toggle('active', l === 'zh');
+    document.getElementById('lang-en').classList.toggle('active', l === 'en');
+  }
+
+  function toggleLanguage() {
+    State.lang = State.lang === 'zh' ? 'en' : 'zh';
+    updateStaticTexts();
+    updateUI();
+    renderRack();
+    renderNightRack();
+    
+    if(State.currentCust && document.getElementById('screen-game').classList.contains('active')) {
+      let cText = getCustomerText(State.currentCust, State.lang);
+      document.getElementById('npc-name').innerHTML = cText.name;
+      if(State.phase === 'ENTRANCE') {
+        document.getElementById('npc-text').innerHTML = `✦ ${cText.enter} ✦`;
+      } else if (State.phase === 'IDLE') {
+        document.getElementById('npc-text').innerHTML = `“${cText.text}”`;
+      } else if (State.phase === 'EXIT') {
+        let good = State.currentCust.lastScore >= 50;
+        document.getElementById('npc-text').innerHTML = `✦ ${good ? cText.leaveGood : cText.leaveBad} ✦`;
+      }
+    }
+    if (document.getElementById('screen-shop').classList.contains('active')) renderShopWithTalk();
+    if (document.getElementById('screen-stock').classList.contains('active')) renderStockUI();
+    saveGame();
+  }
+
+  function manualSave() {
+    const slot = getSelectedSaveSlot();
+    saveGame(slot);
+    showFloat(`${T[State.lang].saveSuccessMsg} (槽 ${slot})`, document.getElementById('manual-save'), true);
+    hideSaveControls();
+  }
+
+  function hideSaveControls() {
+    const actions = document.getElementById('save-actions');
+    if(actions) actions.classList.add('hidden');
+  }
+
+  function toggleSaveControls() {
+    const actions = document.getElementById('save-actions');
+    if(!actions) return;
+    actions.classList.toggle('hidden');
+  }
+
+  function getSaveSlotLockKey(slot) {
+    return `${LOCK_KEY_PREFIX}${normalizeSaveSlot(slot)}`;
+  }
+
+  function getSaveSlotLocked(slot) {
+    return localStorage.getItem(getSaveSlotLockKey(slot)) === '1';
+  }
+
+  function setSaveSlotLocked(slot, locked) {
+    localStorage.setItem(getSaveSlotLockKey(slot), locked ? '1' : '0');
+    updateSaveSlotUI();
+    showFloat(locked
+      ? (State.lang === 'zh' ? `槽 ${slot} 已上锁` : `Slot ${slot} locked`)
+      : (State.lang === 'zh' ? `槽 ${slot} 已解锁` : `Slot ${slot} unlocked`),
+      document.getElementById('save-card-lock-btn') || document.body,
+      locked);
+  }
+
+  function renderSaveSlotCardModal(slot) {
+    const slotNum = normalizeSaveSlot(slot);
+    const l = State.lang;
+    const summary = getSaveSlotSummary(slotNum);
+    const locked = getSaveSlotLocked(slotNum);
+    document.getElementById('save-card-modal-title').textContent = l === 'zh' ? `存档槽 ${slotNum}` : `Save Slot ${slotNum}`;
+    document.getElementById('save-card-modal-lock').textContent = locked
+      ? (l === 'zh' ? '🔒 已上锁' : '🔒 Locked')
+      : (l === 'zh' ? '🔓 未锁定' : '🔓 Unlocked');
+    document.getElementById('save-card-modal-detail').textContent = summary
+      ? `${T[l].mmSaveDay.replace('{d}', summary.day)} · ${summary.gold}🪙`
+      : T[l].mmNoSave;
+    document.getElementById('save-card-modal-story').textContent = summary
+      ? (l === 'zh'
+          ? `当前存档为第 ${summary.day} 天，金币 ${summary.gold}。`
+          : `This save is from day ${summary.day} with ${summary.gold} gold.`)
+      : (l === 'zh'
+          ? '该槽位当前暂无存档，可直接保存进此槽。'
+          : 'No save in this slot yet. You can save here directly.');
+    document.getElementById('save-card-save-btn').textContent = T[l].saveBtn;
+    document.getElementById('save-card-load-btn').textContent = T[l].loadBtn;
+    document.getElementById('save-card-lock-btn').textContent = locked
+      ? (l === 'zh' ? '解锁' : 'Unlock')
+      : (l === 'zh' ? '上锁' : 'Lock');
+    currentSaveSlotModal = slotNum;
+  }
+
+  function openSaveSlotCard(slot) {
+    setSelectedSaveSlot(slot);
+    renderSaveSlotCardModal(slot);
+    document.getElementById('save-card-modal').classList.add('active');
+  }
+
+  function closeSaveSlotCard() {
+    document.getElementById('save-card-modal').classList.remove('active');
+  }
+
+  function handleSaveSlotSave(slot) {
+    if (getSaveSlotLocked(slot) && hasSaveData(slot)) {
+      showFloat(State.lang === 'zh' ? `槽 ${slot} 已上锁，无法覆盖` : `Slot ${slot} is locked`, document.getElementById('save-card-save-btn'), false);
+      return;
+    }
+    saveGame(slot);
+    renderSaveSlotCardModal(slot);
+    updateSaveSlotUI();
+    showFloat(`${T[State.lang].saveSuccessMsg} (槽 ${slot})`, document.getElementById('save-card-save-btn'), true);
+  }
+
+  function handleSaveSlotLoad(slot) {
+    const raw = getSaveSlotData(slot);
+    if (!raw) {
+      showFloat(`${T[State.lang].noSave} (槽 ${slot})`, document.getElementById('save-card-load-btn'), false);
+      return;
+    }
+    loadGame(slot);
+    updateStaticTexts();
+    updateUI();
+    renderRack();
+    drawKline();
+    document.getElementById('status-bar').classList.add('show');
+    if (document.getElementById('screen-mainmenu').classList.contains('active')) {
+      switchScreen('screen-night-hub');
+    }
+    initAudio();
+    closeSaveSlotCard();
+    showFloat(`${T[State.lang].loadSuccessMsg} (槽 ${slot})`, document.getElementById('save-card-load-btn'), true);
+  }
+
+  function handleSaveSlotDelete(slot) {
+    if (getSaveSlotLocked(slot)) {
+      showFloat(State.lang === 'zh' ? `槽 ${slot} 已上锁，无法删除` : `Slot ${slot} is locked`, document.getElementById('save-card-delete-btn'), false);
+      return;
+    }
+    deleteSaveSlot(slot);
+    closeSaveSlotCard();
+  }
+
+  function handleToggleSaveSlotLock(slot) {
+    setSaveSlotLocked(slot, !getSaveSlotLocked(slot));
+    renderSaveSlotCardModal(slot);
+  }
+
+  // Save picker (used by main menu continue and in-game 存档)
+  let savePickerContext = null; // 'mainmenu' or 'ingame'
+  function hasAnySaveSlots() {
+    for (let i = 1; i <= SAVE_SLOT_COUNT; i++) if (getSaveSlotSummary(i)) return true;
+    return false;
+  }
+
+  function openSavePicker(ctx) {
+    savePickerContext = ctx || 'mainmenu';
+    const title = document.getElementById('save-picker-title');
+    if (title) title.textContent = State.lang === 'zh' ? '存档' : 'Save';
+    renderSavePicker();
+    document.getElementById('save-picker-modal').classList.add('active');
+  }
+
+  function closeSavePicker() {
+    document.getElementById('save-picker-modal').classList.remove('active');
+  }
+
+  function renderSavePicker() {
+    for (let slot = 1; slot <= SAVE_SLOT_COUNT; slot++) {
+      const sumEl = document.getElementById(`picker-save-slot-summary-${slot}`);
+      const lockBtn = document.getElementById(`picker-save-slot-lock-${slot}`);
+      const deleteBtn = document.querySelector(`#save-picker-modal .save-slot-delete-btn[data-slot="${slot}"]`);
+      const loadBtn = document.querySelector(`#save-picker-modal .save-slot-load-btn[data-slot="${slot}"]`);
+      const overwriteBtn = document.querySelector(`#save-picker-modal .save-slot-overwrite-btn[data-slot="${slot}"]`);
+      const summary = getSaveSlotSummary(slot);
+      if (sumEl) sumEl.textContent = summary ? `${T[State.lang].mmSaveDay.replace('{d}', summary.day)} · ${summary.gold}🪙` : T[State.lang].mmNoSave;
+      if (lockBtn) {
+        lockBtn.textContent = getSaveSlotLocked(slot) ? '🔒' : '🔓';
+        lockBtn.onclick = (e) => { e.stopPropagation(); setSaveSlotLocked(slot, !getSaveSlotLocked(slot)); renderSavePicker(); };
+      }
+      if (deleteBtn) {
+        deleteBtn.onclick = (e) => { e.stopPropagation(); deleteSaveSlot(slot); renderSavePicker(); };
+      }
+      if (loadBtn) {
+        loadBtn.textContent = T[State.lang].loadBtn;
+        loadBtn.disabled = !summary;
+        loadBtn.onclick = (e) => { e.stopPropagation(); handleSavePickerLoad(slot); };
+      }
+      if (overwriteBtn) {
+        overwriteBtn.textContent = T[State.lang].overwriteBtn;
+        overwriteBtn.onclick = (e) => { e.stopPropagation(); handleSavePickerOverwrite(slot); };
+      }
+    }
+  }
+
+  function handleSavePickerLoad(slot) {
+    const raw = getSaveSlotData(slot);
+    if (!raw) {
+      showFloat(`${T[State.lang].noSave} (槽 ${slot})`, document.querySelector(`#save-picker-modal .save-slot-load-btn[data-slot="${slot}"]`) || document.body, false);
+      return;
+    }
+    loadGame(slot);
+    updateStaticTexts(); updateUI(); renderRack(); drawKline();
+    document.getElementById('status-bar').classList.add('show');
+    if (savePickerContext === 'mainmenu') showContinueBanner();
+    closeSavePicker();
+    showFloat(`${T[State.lang].loadSuccessMsg} (槽 ${slot})`, document.querySelector(`#save-picker-modal .save-slot-load-btn[data-slot="${slot}"]`) || document.body, true);
+  }
+
+  function handleSavePickerOverwrite(slot) {
+    if (getSaveSlotLocked(slot) && hasSaveData(slot)) {
+      showFloat(State.lang === 'zh' ? `槽 ${slot} 已上锁，无法覆盖` : `Slot ${slot} is locked and cannot be overwritten`, document.querySelector(`#save-picker-modal .save-slot-overwrite-btn[data-slot="${slot}"]`) || document.body, false);
+      return;
+    }
+    saveGame(slot);
+    renderSavePicker();
+    showFloat(`${T[State.lang].saveSuccessMsg} (槽 ${slot})`, document.querySelector(`#save-picker-modal .save-slot-overwrite-btn[data-slot="${slot}"]`) || document.body, true);
+  }
+
+  function showContinueBanner() {
+    const l = State.lang;
+    const slot = getSelectedSaveSlot();
+    const summary = getSaveSlotSummary(slot);
+    document.getElementById('continue-title').textContent = T[l].continueBannerTitle;
+    document.getElementById('continue-text').textContent = T[l].continueBannerText;
+    document.getElementById('continue-confirm-btn').textContent = T[l].continueConfirmBtn;
+    const slotLabel = l === 'zh' ? '槽' : 'Slot';
+    document.getElementById('continue-summary').textContent = summary
+      ? `${T[l].mmSaveDay.replace('{d}', summary.day)} · ${summary.gold}🪙 · ${slotLabel} ${slot}`
+      : T[l].mmNoSave;
+    switchScreen('screen-continue-banner');
+  }
+
+  function showTutorialOverlay() {
+    if (State.tutorialShown) return;
+    const l = State.lang;
+    document.getElementById('tutorial-title').textContent = T[l].tutorialTitle;
+    document.getElementById('tutorial-text').textContent = T[l].tutorialText;
+    document.getElementById('tutorial-confirm-btn').textContent = T[l].tutorialButton;
+    document.getElementById('tutorial-modal').classList.add('active');
+  }
+
+  function closeTutorial() {
+    const modal = document.getElementById('tutorial-modal');
+    if (modal) modal.classList.remove('active');
+    State.tutorialShown = true;
+    saveGame();
+  }
+
+  // ===== 主菜单辅助 =====
+  function hasSaveData(slot = getSelectedSaveSlot()) {
+    return !!getSaveSlotData(slot);
+  }
+
+  function saveGame(slot = getSelectedSaveSlot()) {
+    if (getSaveSlotLocked(slot) && hasSaveData(slot)) {
+      showFloat(State.lang === 'zh'
+        ? `槽 ${slot} 已上锁，无法覆盖`
+        : `Slot ${slot} is locked and cannot be overwritten`,
+        document.getElementById('manual-save') || document.body,
+        false);
+      return;
+    }
+    localStorage.setItem(getSaveSlotKey(slot), JSON.stringify(State));
+    if (slot === 1) localStorage.setItem(LEGACY_SAVE_KEY, JSON.stringify(State));
+    updateUI();
+    updateSaveSlotUI();
+  }
+
+  function loadGame(slot = getSelectedSaveSlot()) {
+    const raw = getSaveSlotData(slot);
+    if (raw) {
+      try {
+        let d = JSON.parse(raw);
+        State = {...State, ...d};
+        if(!State.stats) State.stats={mixCount:0,badCount:0,totalGold:200,bigStockProfit:0,negotiateCount:0,contestWin:0,waterWarrior:0,avoidFreshCount:0,nightUnlocks:0,oceanUse:0,discardCount:0,bigLoss:0,perfectStreak:0,failStreak:0,bankrupt:0,waterStreak:0};
+        if(!State.stocks) State.stocks=[{id:"沉香玄机",price:88,owned:0,costBasis:0},{id:"龙涎幻梦",price:142,owned:0,costBasis:0},{id:"藏红风暴",price:225,owned:0,costBasis:0}]; else State.stocks.forEach(s=>{ if(s.costBasis===undefined) s.costBasis=0; });
+        if(!State.stockHistory) State.stockHistory=[];
+        if(!State.inventory) State.inventory=['lemon','rose','cedar','water','orange','mint','lavender'];
+        if(!State.unlockedAchieves) State.unlockedAchieves=[];
+        if(!State.customPotions) State.customPotions=[];
+        if(!State.unlockedSecrets) State.unlockedSecrets=[];
+        if(!State.nightSelected) State.nightSelected=[];
+        if(!State.lastMixSelected) State.lastMixSelected=[];
+        if(!State.lang) State.lang='zh';
+      } catch(e) {
+        console.warn('加载存档失败', e);
+      }
+    }
+  }
+
+  function updateMainMenuSaveInfo() {
+    const l = State.lang;
+    const continueBtn = document.getElementById('mm-continue-btn');
+    const saveTag = document.getElementById('mm-save-tag');
+    const saveHint = document.getElementById('mm-savehint');
+    const selected = getSelectedSaveSlot();
+    const summary = getSaveSlotSummary(selected);
+    const hasData = !!summary;
+    continueBtn.disabled = !hasData;
+    document.querySelectorAll('.save-slot-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.slot) === selected);
+    });
+    if (hasData) {
+      const dayTag = T[l].mmSaveDay.replace('{d}', summary.day);
+      saveTag.textContent = dayTag;
+      saveHint.textContent = `槽 ${selected} · ${dayTag} · ${summary.gold}🪙`;
+    } else {
+      saveTag.textContent = T[l].mmNoSave;
+      saveHint.textContent = `槽 ${selected} · ${T[l].mmNoSave}`;
+    }
+    for (let slot = 1; slot <= SAVE_SLOT_COUNT; slot += 1) {
+      let summaryEl = document.getElementById(`save-slot-summary-${slot}`);
+      let lockEl = document.getElementById(`save-slot-lock-${slot}`);
+      let slotSummary = getSaveSlotSummary(slot);
+      if (summaryEl) {
+        summaryEl.textContent = slotSummary ? `${T[l].mmSaveDay.replace('{d}', slotSummary.day)} · ${slotSummary.gold}🪙` : T[l].mmNoSave;
+      }
+      if (lockEl) {
+        lockEl.textContent = getSaveSlotLocked(slot) ? '🔒' : '🔓';
+      }
+    }
+  }
+
+  function updateNightHubSlotInfo() {
+    const selected = getSelectedSaveSlot();
+    document.querySelectorAll('#screen-night-hub .save-slot-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.slot) === selected);
+    });
+    const summary = getSaveSlotSummary(selected);
+    let hintEl = document.getElementById('nh-slot-hint');
+    if (hintEl) {
+      hintEl.textContent = summary ? `当前槽：${selected} · ${T[State.lang].mmSaveDay.replace('{d}', summary.day)} · ${summary.gold}🪙` : `当前槽：${selected} · ${T[State.lang].mmNoSave}`;
+    }
+    for (let slot = 1; slot <= SAVE_SLOT_COUNT; slot += 1) {
+      const nhSummaryEl = document.getElementById(`nh-save-slot-summary-${slot}`);
+      const nhLockEl = document.getElementById(`nh-save-slot-lock-${slot}`);
+      const slotSummary = getSaveSlotSummary(slot);
+      if (nhSummaryEl) {
+        nhSummaryEl.textContent = slotSummary ? `${T[State.lang].mmSaveDay.replace('{d}', slotSummary.day)} · ${slotSummary.gold}🪙` : T[State.lang].mmNoSave;
+      }
+      if (nhLockEl) {
+        nhLockEl.textContent = getSaveSlotLocked(slot) ? '🔒' : '🔓';
+      }
+    }
+  }
+
+  function updateSaveSlotUI() {
+    updateMainMenuSaveInfo();
+    updateNightHubSlotInfo();
+  }
+
+  function clearSaveSlot(slot) {
+    localStorage.removeItem(getSaveSlotKey(slot));
+    if (slot === 1) localStorage.removeItem(LEGACY_SAVE_KEY);
+  }
+
+  function deleteSaveSlot(slot) {
+    if (getSaveSlotLocked(slot)) {
+      showFloat(State.lang === 'zh' ? `槽 ${slot} 已上锁，无法删除` : `Slot ${slot} is locked`, document.getElementById('save-card-delete-btn') || document.body, false);
+      return;
+    }
+    if (!confirm(State.lang === 'zh' ? `删除槽 ${slot} 的存档？` : `Delete save in slot ${slot}?`)) return;
+    clearSaveSlot(slot);
+    updateSaveSlotUI();
+  }
+
+  function applyParticles() {
+    document.getElementById('bg-particles').style.display = State.particlesEnabled ? '' : 'none';
+  }
+
+  function playLoaderThenEnter(labelKey, callback) {
+    const loader = document.getElementById('loader-screen');
+    const loaderText = loader.querySelector('.loader-text');
+    loaderText.textContent = T[State.lang][labelKey] || '...';
+    // 移除内联样式赋值，只靠 classList
+    loader.classList.remove('hidden');
+    // after animation plays, run callback then hide loader
+    setTimeout(() => {
+      callback();
+      setTimeout(() => { loader.classList.add('hidden'); }, 600);
+    }, 1100);
+  }
+
+  function openSettings() {
+    const modal = document.getElementById('settings-modal');
+    document.getElementById('sfx-toggle').checked = State.sfxEnabled;
+    document.getElementById('particles-toggle').checked = State.particlesEnabled;
+    document.getElementById('lang-zh').classList.toggle('active', State.lang === 'zh');
+    document.getElementById('lang-en').classList.toggle('active', State.lang === 'en');
+    modal.classList.add('active');
+  }
+
+  function closeSettings() {
+    document.getElementById('settings-modal').classList.remove('active');
+  }
+  function manualLoad() {
+    const slot = getSelectedSaveSlot();
+    const raw = getSaveSlotData(slot);
+    if (raw) {
+      loadGame(slot);
+      updateStaticTexts();
+      updateUI();
+      renderRack();
+      drawKline();
+      showFloat(`${T[State.lang].loadSuccessMsg} (槽 ${slot})`, document.getElementById('manual-load'), true);
+      hideSaveControls();
+    } else {
+      showFloat(`${T[State.lang].noSave} (槽 ${slot})`, document.getElementById('manual-load'), false);
+    }
+  }
+
+  function updateUI(){ let g=document.getElementById('ui-gold'); if(g) g.innerHTML=`${Math.floor(State.gold)} 🪙`; let d=document.getElementById('ui-day'); if(d) d.innerHTML=T[State.lang].dayPrefix + State.day; updateEventTimers(); }
+  
+  function updateEventTimers(){ 
+    let container=document.getElementById('event-timers'); if(!container) return; 
+    let wandererMsg=State.wandererExpireDay>=State.day? T[State.lang].wandererDays.replace('{d}', State.wandererExpireDay-State.day+1) : T[State.lang].wandererUnknown; 
+    let contestMsg=State.contestNextDay>State.day? T[State.lang].heldInDays.replace('{d}', State.contestNextDay-State.day) :(State.contestNextDay===State.day? T[State.lang].heldToday : T[State.lang].heldTBD); 
+    container.innerHTML=`<span class="event-timer">${wandererMsg}</span><span class="event-timer">${contestMsg}</span>`; 
+  }
+
+  function randomPrice(p){ let change=(Math.random()-0.5)*0.42; return Math.max(28, Math.floor(p*(1+change))); }
+  function refreshStockMarket(record=true){ State.stocks.forEach(s=>{ s.price = randomPrice(s.price); }); if(record) recordDailyHistory(); renderStockUI(); if(klineChart) drawKline(); saveGame(); }
+  function recordDailyHistory(){ State.stockHistory.push({ day:State.day, prices:State.stocks.map(s=>s.price) }); saveGame(); }
+  
+  function renderStockUI(){ 
+    let c=document.getElementById('stock-list'); if(!c) return; 
+    c.innerHTML=`<div>💹 ${T[State.lang].realtimeStock}</div>`; 
+    State.stocks.forEach((st,idx)=>{ 
+      let sName = STOCK_NAMES[st.id] ? STOCK_NAMES[st.id][State.lang] : st.id;
+      let div=document.createElement('div'); div.className='stock-item'; 
+      let ownedInfo = st.owned > 0 ? ` ${T[State.lang].ownedText}:${st.owned} (${State.lang==='zh'?'成本':'Cost'}:${st.costBasis}🪙)` : '';
+      div.innerHTML=`<div><strong>${sName}</strong>${ownedInfo}</div><div><span class="stock-price">${st.price}🪙</span><button class="big-btn outline" style="width:auto;padding:4px 12px;margin:0 5px;" data-buy="${idx}">${State.lang==='zh'?'买入':'Buy'}</button><button class="big-btn outline" style="width:auto;padding:4px 12px;" data-sell="${idx}">${State.lang==='zh'?'卖出':'Sell'}</button></div>`; 
+      c.appendChild(div); 
+    });
+    document.querySelectorAll('[data-buy]').forEach(btn=>{ btn.onclick=()=>{ let i=parseInt(btn.dataset.buy); let cost=State.stocks[i].price; if(State.gold>=cost){ State.gold-=cost; let st=State.stocks[i]; let prevTotal=st.costBasis*st.owned; st.owned++; st.costBasis=Math.round((prevTotal+cost)/st.owned); renderStockUI(); updateUI(); let sName = STOCK_NAMES[st.id] ? STOCK_NAMES[st.id][State.lang] : st.id; showFloat(`${State.lang==='zh'?'买入':'Bought'} ${sName}`,btn,true); saveGame(); } else showFloat(T[State.lang].insufficientGold,btn,false); }; });
+    document.querySelectorAll('[data-sell]').forEach(btn=>{ btn.onclick=()=>{ let i=parseInt(btn.dataset.sell); let st=State.stocks[i]; if(st.owned>0){ let sellPrice=st.price; let profit = sellPrice - (st.costBasis||0); if(profit>800) State.stats.bigStockProfit=Math.max(State.stats.bigStockProfit,profit); if(profit<-300) State.stats.bigLoss=Math.max(State.stats.bigLoss,Math.abs(profit)); State.gold+=sellPrice; st.owned--; if(st.owned===0) st.costBasis=0; renderStockUI(); updateUI(); let sign=profit>=0?'+':''; showFloat(`${T[State.lang].sellSuccess} ${sign}${profit}🪙`,btn,profit>=0); saveGame(); checkAchievements(); } else showFloat(T[State.lang].noPosition,btn,false); }; });
+  }
+  
+  function drawKline(){ 
+    let canvas=document.getElementById('klineCanvas'); let ctx=canvas?.getContext('2d'); if(!ctx) return; 
+    let hist=State.stockHistory.slice(-9);
+    if(hist.length===0){ 
+      if(klineChart){ klineChart.destroy(); klineChart=null; }
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle='rgba(212,175,55,0.5)'; ctx.font='14px serif'; ctx.textAlign='center';
+      ctx.fillText(State.lang==='zh'?'暂无价格历史，进入下一天后显示':'No price history yet — advance to the next day', canvas.width/2, canvas.height/2);
+      return; 
+    } 
+    let labels=hist.map(h=>`D${h.day}`); 
+    let datasets=State.stocks.map((st,idx)=>{
+      let sName = STOCK_NAMES[st.id] ? STOCK_NAMES[st.id][State.lang] : st.id;
+      return { label:sName, data:hist.map(h=>h.prices[idx]), borderColor:['#D4AF37','#e84393','#5dade2'][idx%3], tension:0.2 };
+    }); 
+    if(klineChart) klineChart.destroy(); 
+    klineChart=new Chart(ctx,{ type:'line', data:{ labels, datasets }, options:{ responsive:true, maintainAspectRatio:true, plugins:{ legend:{ labels:{ color:'#eee' } } } } }); 
+  }
+
+  function setSortMode(mode){ State.shopSortMode=mode; saveGame(); renderShopWithTalk(); }
+  function getSortedSpices(){ let spices = INGS.filter(i=>i.price>0); if(State.shopSortMode==='asc') spices.sort((a,b)=>a.price-b.price); else spices.sort((a,b)=>b.price-a.price); return spices; }
+  
+  async function renderShopWithTalk(){ 
+    let grid=document.getElementById('shop-items'); if(!grid) return; 
+    let negoSpan=document.getElementById('nego-left'); if(negoSpan) negoSpan.innerText=State.dailyNegotiateLeft; 
+    grid.innerHTML=''; 
+    let talkIdle = State.lang === 'zh' ? '⚡ 商人在等你出价...' : '⚡ The merchant awaits your offer...';
+    let talkSuccess = State.lang === 'zh' ? '✨ 成交！' : '✨ Deal!';
+    let talkReject = State.lang === 'zh' ? '❌ 拒绝' : '❌ Rejected';
+
+    for(let ing of getSortedSpices()){ 
+      let owned=State.inventory.includes(ing.id); let div=document.createElement('div'); div.className='shop-item'; 
+      let ingName = State.lang === 'zh' ? ing.name : ing.nameEn;
+      div.innerHTML=`<div style="font-size:2rem">${ing.icon}</div><div><strong>${ingName}</strong></div><div style="color:#e5c06e;">💰 ${ing.price}</div><div class="merchant-talk" id="talk-${ing.id}">${talkIdle}</div>`; 
+      if(!owned){ 
+        let bar=document.createElement('div'); bar.className='negotiate-bar'; 
+        let inp=document.createElement('input'); inp.type='number'; inp.value=Math.floor(ing.price*0.7); 
+        let negBtn=document.createElement('button'); negBtn.textContent=T[State.lang].negotiateBtn; 
+        let directBtn=document.createElement('button'); directBtn.textContent=T[State.lang].directBuyBtn; 
+        bar.append(inp, negBtn, directBtn); div.appendChild(bar); 
+        let talkDiv=div.querySelector(`#talk-${ing.id}`); 
+        directBtn.onclick=()=>{ 
+          if(State.gold>=ing.price){ 
+            State.gold-=ing.price; State.inventory.push(ing.id); playCoinSound(); saveGame(); renderShopWithTalk(); showFloat(`${State.lang==='zh'?'获得':'Obtained'} ${ingName}`,div,true); 
+          } else showFloat(T[State.lang].insufficientGold,div,false); 
+        }; 
+        negBtn.onclick=()=>{ 
+          if(State.dailyNegotiateLeft<=0){ showFloat(State.lang==='zh'?"今日砍价次数已用完！":"No haggling tries left!",negBtn,false); return; } 
+          let offer=parseInt(inp.value); let basePrice=ing.price; let success=offer>=basePrice*0.7 && Math.random()<0.45; 
+          State.dailyNegotiateLeft--; if(negoSpan) negoSpan.innerText=State.dailyNegotiateLeft; 
+          if(success && State.gold>=offer){ 
+            State.gold-=offer; State.inventory.push(ing.id); State.stats.negotiateCount++; playCoinSound(); saveGame(); renderShopWithTalk(); showFloat(`${State.lang==='zh'?'谈判成功':'Haggle success'}！${offer}🪙`,div,true); talkDiv.innerHTML=`✨ ${talkSuccess}`; checkAchievements(); 
+          } else if(success && State.gold<offer) {
+            talkDiv.innerHTML=`❌ ${talkReject}`; setTimeout(()=>{ if(talkDiv) talkDiv.innerHTML=talkIdle; },1500);
+            showFloat(T[State.lang].insufficientGold, negBtn, false);
+          } else { 
+            talkDiv.innerHTML=`❌ ${talkReject} (Offer: ${offer})`; setTimeout(()=>{ if(talkDiv) talkDiv.innerHTML=talkIdle; },1500); 
+          } 
+        }; 
+      } else div.innerHTML+=`<div style="color:#a0d68e;">${T[State.lang].vaultText}</div>`; 
+      grid.appendChild(div); 
+    } 
+  }
+
+  function generateWanderer(){ let available=SECRETS.filter(s=>!State.unlockedSecrets.includes(s.id)); if(!available.length) return null; let secret=available[Math.floor(Math.random()*available.length)]; let price=Math.floor(Math.random()*(20000-5000+1)+5000); price=Math.round(price/100)*100; return { secret, price }; }
+  function checkWanderer(){ if(State.wandererSecret && State.wandererExpireDay>=State.day) return State.wandererSecret; if(Math.random()<0.35){ let ws=generateWanderer(); if(ws){ State.wandererSecret=ws; State.wandererExpireDay=State.day+2; saveGame(); return ws; } } return null; }
+  
+  function checkContest(){ 
+    if(State.contestNextDay===State.day && State.customPotions.length>0){ 
+      let reward=Math.floor(Math.random()*(500-200+1)+200); let randomPotion=State.customPotions[Math.floor(Math.random()*State.customPotions.length)];
+      let won = Math.random() < 0.6;
+      if(won){
+        State.gold+=reward; State.stats.contestWin++; playSuccessSound(); 
+        alert(`${T[State.lang].contestTitle}\n\n${T[State.lang].contestWinMsg.replace('{p}', randomPotion.name).replace('{r}', reward)}`);
+      } else {
+        playFailSound();
+        let loseMsg = State.lang==='zh' ? `评鉴结果：「${randomPotion.name}」未能打动评委，与奖金擦肩而过。` : `Result: "${randomPotion.name}" didn't impress the judges this time. Better luck next exhibition!`;
+        alert(`${T[State.lang].contestTitle}\n\n${loseMsg}`);
+      }
+      State.contestNextDay=State.day+Math.floor(Math.random()*5)+3; saveGame(); checkAchievements(); 
+    } else if(State.contestNextDay===State.day && State.customPotions.length===0){ 
+      alert(T[State.lang].contestNoPotion); State.contestNextDay=State.day+Math.floor(Math.random()*5)+3; saveGame(); 
+    } 
+  }
+
+  function nextCustomer(){
+    State.phase='ENTRANCE';
+    let vnBox=document.getElementById('vn-box'); let labHeader=document.getElementById('lab-header'); let exitBtn=document.getElementById('exit-lab-btn');
+    if(vnBox) vnBox.classList.remove('hide'); if(labHeader) labHeader.classList.add('hide'); if(exitBtn) exitBtn.classList.remove('hide');
+    forceResetFlask();
+    let cust = randomCustomer(State.day); State.currentCust = cust;
+    let cText = getCustomerText(cust, State.lang);
+    document.getElementById('npc-name').innerHTML=cText.name;
+    document.getElementById('npc-avatar').innerHTML=cust.icon;
+    document.getElementById('npc-text').className='npc-text narration';
+    document.getElementById('npc-text').innerHTML=`✦ ${cText.enter} ✦`;
+    let mainBtn=document.getElementById('main-btn'); mainBtn.innerHTML=T[State.lang].listenStory; mainBtn.disabled=false; document.getElementById('reset-btn').disabled=true;
+  }
+  
+  function handleMainAction(){
+    let cText = getCustomerText(State.currentCust, State.lang);
+    if(State.phase==='ENTRANCE'){
+      State.phase='IDLE';
+      document.getElementById('npc-text').className='npc-text dialogue';
+      document.getElementById('npc-text').innerHTML=`“${cText.text}”`;
+      let btn=document.getElementById('main-btn'); 
+      let mixLabel = State.lang==='zh'?'开始调配':'Blend';
+      btn.innerHTML=`⚗️ ${mixLabel} (${State.selected.length}/3)`;
+      btn.disabled=State.selected.length!==3; document.getElementById('reset-btn').disabled=false;
+    } else if(State.phase==='IDLE' && State.selected.length===3) executeMix('DAY');
+    else if(State.phase==='EVALUATING'){
+      State.phase='EXIT'; let good=State.currentCust.lastScore>=50;
+      document.getElementById('npc-text').className='npc-text narration';
+      document.getElementById('npc-text').innerHTML=`✦ ${good?cText.leaveGood:cText.leaveBad} ✦`;
+      State.servedToday++; let btn=document.getElementById('main-btn');
+      if(State.servedToday>=State.maxPerDay) btn.innerHTML=T[State.lang].closingUp;
+      else btn.innerHTML=T[State.lang].nextCustomer;
+      btn.disabled=false;
+    } else if(State.phase==='EXIT'){
+      if(State.servedToday>=State.maxPerDay){ checkContest(); saveGame(); switchScreen('screen-night-hub'); } else nextCustomer();
+    }
+  }
+  
+  function executeMix(mode){ 
+    State.phase='MIXING'; 
+    let mainBtn=document.getElementById('main-btn'); let resetBtn=document.getElementById('reset-btn'); 
+    mainBtn.disabled=true; resetBtn.disabled=true; 
+    let flask=document.getElementById('flask'); if(flask) flask.classList.add('shaking'); 
+    playMixSound(); State.stats.mixCount++;
+    // Snapshot the selected ingredients for achievement checks (h2, h4)
+    State.lastMixSelected = (mode==='DAY' ? State.selected : State.nightSelected).map(i=>i);
+    setTimeout(()=>{ if(flask) flask.classList.remove('shaking'); if(mode==='DAY') evaluateDay(); else evaluateNight(); checkAchievements(); },850); 
+  }
+  
+  function evaluateDay(){
+    let cust=State.currentCust; let tags=[]; State.selected.forEach(i=>tags.push(...i.tags)); let score=50;
+    cust.wants.forEach(w=>{ if(tags.includes(w)) score+=30; });
+    cust.avoids.forEach(a=>{ if(tags.includes(a)){ score-=40; if(a==='fresh') State.stats.avoidFreshCount++; } });
+    if(State.selected.length===3 && State.selected.every(i=>i.id==='water')){ State.stats.waterStreak++; if(State.stats.waterStreak>=3) State.stats.waterWarrior=Math.max(State.stats.waterWarrior,State.stats.waterStreak); } else State.stats.waterStreak=0;
+    State.selected.forEach(i=>{ if(i.tags.includes('ocean')) State.stats.oceanUse++; });
+    cust.lastScore=score; let avatar=document.getElementById('npc-avatar'); let resp=''; let reward = Math.floor(cust.pay * (0.5 + score/100));
+    let isPerfect = score>=80;
+    if(isPerfect){ resp=`${T[State.lang].perfect} +${reward}🪙`; State.gold+=reward; State.stats.totalGold+=reward; State.stats.perfectStreak++; State.stats.failStreak=0; playSuccessSound(); showFloat(`+${reward}🪙`,avatar,true); } 
+    else if(score>=50){ let p=Math.floor(reward*0.6); resp=`${T[State.lang].satisfactory} +${p}🪙`; State.gold+=p; State.stats.totalGold+=p; State.stats.perfectStreak=0; State.stats.failStreak=0; playCoinSound(); showFloat(`+${p}🪙`,avatar,true); } 
+    else { let penalty = 50; State.gold = Math.max(0, State.gold - penalty); resp=`${T[State.lang].disgusted} -${penalty}🪙`; State.stats.badCount++; State.stats.perfectStreak=0; State.stats.failStreak++; playFailSound(); showFloat(`-${penalty}🪙`,avatar,false); if(State.gold <= 0) State.stats.bankrupt=1; }
+    document.getElementById('npc-text').innerHTML=resp; updateUI(); State.phase='EVALUATING'; document.getElementById('main-btn').innerHTML=T[State.lang].sendOff; document.getElementById('main-btn').disabled=false;
+  }
+  
+  // 私人调香
+  function renderNightRack(){
+    let rackDiv = document.getElementById('night-rack'); if(!rackDiv) return; rackDiv.innerHTML = '';
+    State.inventory.forEach(id => {
+      let ing = INGS.find(i => i.id === id); if(!ing) return;
+      let btn = document.createElement('button'); btn.className = 'ing-btn';
+      let nameStr = State.lang === 'zh' ? ing.name : ing.nameEn;
+      btn.innerHTML = `${ing.icon} ${nameStr}`; btn.style.setProperty('--color', ing.color);
+      if(State.nightSelected.some(s => s?.id === ing.id)) btn.classList.add('selected');
+      btn.onclick = () => {
+        if(State.nightSelected.length >= 3) return; if(State.nightSelected.some(s => s?.id === ing.id)) return;
+        State.nightSelected.push(ing); renderNightRack(); updateNightFlask();
+      };
+      rackDiv.appendChild(btn);
+    });
+  }
+  
+  function updateNightFlask(){
+    let c = State.nightSelected.length; let liquid = document.getElementById('night-liquid');
+    if(liquid){
+      liquid.style.height = `${(c/3)*100}%`;
+      if(c>0 && State.nightSelected[c-1]) liquid.style.backgroundColor = State.nightSelected[c-1].color;
+      else liquid.style.backgroundColor = 'rgba(212,175,55,0.5)';
+    }
+  }
+  
+  function forceResetNightFlask(){ State.nightSelected = []; renderNightRack(); updateNightFlask(); }
+  function executeNightMix(){ if(State.nightSelected.length !== 3){ showFloat(T[State.lang].pleaseSelect3, document.getElementById('night-mix-btn'), false); return; } executeMix('NIGHT'); }
+  function enterNightLab(){ forceResetNightFlask(); renderNightRack(); switchScreen('screen-night-lab'); }
+  
+  function evaluateNight(){ 
+    let ids = State.nightSelected.map(i=>i.id).sort().join(','); 
+    let sec = SECRETS.find(s=>[...s.combo].sort().join(',')===ids); 
+    let modal = document.getElementById('result-modal'); 
+    let customBox = document.getElementById('custom-name-box'); 
+    let customBtns = document.querySelector('.custom-buttons'); 
+    let titleEl = document.getElementById('res-title');
+    let descEl = document.getElementById('res-desc');
+
+    if(sec){ 
+      let wasNew = !State.unlockedSecrets.includes(sec.id); 
+      let sName = State.lang === 'zh' ? sec.name : sec.nameEn;
+      let sSummary = State.lang === 'zh' ? sec.summary : sec.summaryEn;
+      if(wasNew){ 
+        State.unlockedSecrets.push(sec.id); State.stats.nightUnlocks++; State.gold += 500; State.stats.totalGold += 500; playSuccessSound(); 
+        descEl.innerHTML = State.lang === 'zh' ? 
+          `✨ 发现传世名香：${sName}！<br><div class="story-summary">📜 ${sSummary}</div><span style="color:#f5cd7a;">+500🪙</span><br><small style="color:#aaa;">完整故事已收录于调香笔记</small>` :
+          `✨ Discovered Masterpiece: ${sName}!<br><div class="story-summary">📜 ${sSummary}</div><span style="color:#f5cd7a;">+500🪙</span><br><small style="color:#aaa;">Full story has been recorded in Perfuming Notes</small>`;
+        updateUI(); 
+      } else { 
+        descEl.innerHTML = `📜 ${T[State.lang].againMixed} “${sName}”<br><div class="story-summary">${sSummary}</div>`; 
+      } 
+      titleEl.innerHTML = `✨ ${sName}`; customBox.classList.add('hide'); if(customBtns) customBtns.classList.add('hide'); 
+    } else { 
+      titleEl.innerHTML = T[State.lang].unknownPotion; 
+      descEl.innerHTML = `${T[State.lang].formula}${State.nightSelected.map(i=>(State.lang === 'zh' ? i.name : i.nameEn)).join(' + ')}<br>${State.lang==='zh'?'给它一个名字吧。':'Give it a name.'}`; 
+      customBox.classList.remove('hide'); if(customBtns) customBtns.classList.remove('hide'); 
+    } 
+    modal.classList.add('active'); 
+  }
+  
+  function saveCustomPotion(){ 
+    let val = document.getElementById('custom-name-input').value.trim(); 
+    if(val){ 
+      State.customPotions.push({ name:val, formula:State.nightSelected.map(i=>(State.lang==='zh'?i.name:i.nameEn)).join(' + ') }); 
+      saveGame(); playCoinSound(); showFloat(`${T[State.lang].savedSuccess}「${val}」`, document.getElementById('save-custom'), true); 
+    } else { 
+      showFloat(T[State.lang].inputName, document.getElementById('save-custom'), false); return; 
+    } 
+    document.getElementById('result-modal').classList.remove('active'); forceResetNightFlask(); 
+  }
+  
+  function discardCustomPotion(){ State.stats.discardCount++; saveGame(); showFloat(`🗑️ ${T[State.lang].pouredOutMsg}`, document.getElementById('discard-custom'), false); document.getElementById('result-modal').classList.remove('active'); forceResetNightFlask(); }
+  function closeModalSimple(){ document.getElementById('result-modal').classList.remove('active'); forceResetNightFlask(); }
+  
+  function forceResetFlask(){ 
+    State.selected = []; renderRack(); updateFlaskUI(); 
+    let main = document.getElementById('main-btn'); 
+    let resetBtn = document.getElementById('reset-btn');
+    if(main && State.phase === 'IDLE'){ 
+      main.disabled = true; 
+      let mixStr = State.lang === 'zh' ? '开始调配' : 'Blend';
+      main.innerHTML = `⚗️ ${mixStr} (0/3)`; 
+    }
+    if(resetBtn) resetBtn.disabled = true;
+  }
+  
+  function renderRack(){ 
+    let r = document.getElementById('rack'); if(!r) return; r.innerHTML = ''; 
+    State.inventory.forEach(id => { 
+      let ing = INGS.find(i => i.id === id); if(!ing) return; 
+      let btn = document.createElement('button'); btn.className = 'ing-btn'; 
+      let nameStr = State.lang === 'zh' ? ing.name : ing.nameEn;
+      btn.innerHTML = `${ing.icon} ${nameStr}`; btn.style.setProperty('--color', ing.color); 
+      if(State.selected.some(s => s?.id === ing.id)) btn.classList.add('selected'); 
+      btn.onclick = () => { 
+        if(State.phase !== 'IDLE') return; if(State.selected.length >= 3) return; if(State.selected.some(s => s?.id === ing.id)) return; 
+        State.selected.push(ing); renderRack(); updateFlaskUI(); 
+        let main = document.getElementById('main-btn'); 
+        let resetBtn = document.getElementById('reset-btn');
+        if(main && State.phase === 'IDLE'){ 
+          main.disabled = State.selected.length !== 3; 
+          let mixStr = State.lang === 'zh' ? '开始调配' : 'Blend';
+          main.innerHTML = `⚗️ ${mixStr} (${State.selected.length}/3)`; 
+        }
+        if(resetBtn) resetBtn.disabled = false;
+      }; 
+      r.appendChild(btn); 
+    }); 
+  }
+  
+  function updateFlaskUI(){ 
+    let c = State.selected.length; let liq = document.getElementById('liquid'); 
+    if(liq){ 
+      liq.style.height = `${(c/3)*100}%`; 
+      if(c > 0 && State.selected[c-1]) liq.style.backgroundColor = State.selected[c-1].color; 
+      else liq.style.backgroundColor = 'rgba(212,175,55,0.5)'; 
+    } 
+  }
+  
+  function showFloat(txt,el,good){ 
+    let rect = el.getBoundingClientRect(); let d = document.createElement('div'); d.className = 'floating-text'; d.textContent = txt; 
+    d.style.color = good ? '#f5d97f' : '#ffaa88'; d.style.left = rect.left + rect.width/2 - 30 + 'px'; d.style.top = rect.top - 15 + 'px'; 
+    document.body.appendChild(d); setTimeout(()=>d.remove(), 1200); 
+  }
+  
+  function switchScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); let target = document.getElementById(id); if(target) target.classList.add('active'); }
+  
+  function checkAchievements(){ 
+    ACHIEVEMENTS.forEach(a=>{ 
+      if(!State.unlockedAchieves.includes(a.id)){ 
+        if(a.check(State)){ 
+          State.unlockedAchieves.push(a.id); let toast = document.getElementById('achieve-toast'); 
+          let displayName = a.hidden ? '???' : (State.lang==='zh'?a.name:a.nameEn); 
+          document.getElementById('achieve-name').innerHTML = displayName; toast.classList.add('show'); 
+          setTimeout(()=>toast.classList.remove('show'), 4000); 
+        } 
+      } 
+    }); 
+    saveGame(); 
+  }
+  
+  function startGame(){ 
+    State.day = 1; State.gold = 200; State.servedToday = 0; State.mode = 'DAY'; State.dailyNegotiateLeft = 3; State.shopSortMode = 'asc';
+    State.stats = { mixCount:0, badCount:0, totalGold:200, bigStockProfit:0, negotiateCount:0, contestWin:0, waterWarrior:0, avoidFreshCount:0, nightUnlocks:0, oceanUse:0, discardCount:0, bigLoss:0, perfectStreak:0, failStreak:0, bankrupt:0, waterStreak:0 };
+    State.unlockedSecrets = []; State.customPotions = []; State.unlockedAchieves = []; State.inventory = ['lemon','rose','cedar','water','orange','mint','lavender']; 
+    State.selected = []; State.nightSelected = []; State.phase = 'ENTRANCE'; State.tutorialShown = false; State.stocks.forEach(s=>{ s.owned = 0; s.price = randomPrice(s.price); s.costBasis = 0; }); 
+    State.stockHistory = []; State.wandererSecret = null; State.wandererExpireDay = 0; State.contestNextDay = Math.floor(Math.random() * 5) + 3;
+    recordDailyHistory(); updateStaticTexts(); updateUI(); switchScreen('screen-game'); document.getElementById('status-bar').classList.add('show'); showTutorialOverlay(); initAudio();
+  }
+  
+  function startNextDay(){ 
+    // --- 持仓结算报告 ---
+    let heldStocks = State.stocks.filter(s=>s.owned>0);
+    if(heldStocks.length > 0){
+      // 先刷新价格，再用新价格做报告
+      State.stocks.forEach(s=>{ s.price = randomPrice(s.price); });
+      recordDailyHistory();
+      let lines = heldStocks.map(s=>{
+        let sName = STOCK_NAMES[s.id] ? STOCK_NAMES[s.id][State.lang] : s.id;
+        let floatPnl = (s.price - s.costBasis) * s.owned;
+        let sign = floatPnl >= 0 ? '+' : '';
+        let pct = s.costBasis > 0 ? ((s.price - s.costBasis) / s.costBasis * 100).toFixed(1) : '0.0';
+        return State.lang === 'zh'
+          ? `${sName} ×${s.owned}  成本${s.costBasis}🪙 → 现价${s.price}🪙  浮动${sign}${floatPnl}🪙 (${sign}${pct}%)`
+          : `${sName} ×${s.owned}  Cost ${s.costBasis}🪙 → Now ${s.price}🪙  P&L ${sign}${floatPnl}🪙 (${sign}${pct}%)`;
+      });
+      let title = State.lang === 'zh' ? `📊 Day ${State.day} 持仓结算` : `📊 Day ${State.day} Portfolio Update`;
+      alert(title + '\n\n' + lines.join('\n'));
+      renderStockUI(); if(klineChart) drawKline();
+    } else {
+      refreshStockMarket(true);
+    }
+    State.day++; State.servedToday = 0; State.mode = 'DAY'; State.dailyNegotiateLeft = 3;
+    if(State.wandererExpireDay < State.day) State.wandererSecret = null; if(Math.random() < 0.4 && !State.wandererSecret) checkWanderer();
+    saveGame(); nextCustomer(); switchScreen('screen-game'); drawKline(); 
+  }
+  
+  function returnToMainMenuFromGame() {
+    saveGame();
+    document.getElementById('status-bar').classList.remove('show');
+    switchScreen('screen-mainmenu');
+    updateMainMenuSaveInfo();
+  }
+
+  function backToHub() { saveGame(); switchScreen('screen-night-hub'); }
+  function exitNightLab() { forceResetNightFlask(); backToHub(); }
+  
+  function switchTab(tab){ 
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+    let list = document.getElementById('archive-list'); if(!list) return; 
+    if(tab === 'secret'){ 
+      list.innerHTML = SECRETS.map(s => { 
+        let unlocked = State.unlockedSecrets.includes(s.id); 
+        let sName = State.lang === 'zh' ? s.name : s.nameEn;
+        let sStory = State.lang === 'zh' ? s.fullStory : s.fullStoryEn;
+        let comboStr = s.combo.map(c=> {
+          let ing = INGS.find(i=>i.id===c);
+          return ing ? (State.lang==='zh'?ing.name:ing.nameEn) : c;
+        }).join(' + ');
+        return unlocked ? `<div class="archive-item">✨ <strong>${sName}</strong><br><div class="story-text">📖 ${sStory}</div><span style="color:#d4af37;">${T[State.lang].formula} ${comboStr}</span></div>` : `<div class="archive-item locked">❓ <strong>???</strong><br><small>${State.lang==='zh'?'未解锁的传世香方':'Locked Legendary Recipe'}</small></div>`; 
+      }).join(''); 
+    } else if(tab === 'custom'){ 
+      list.innerHTML = State.customPotions.length ? State.customPotions.map(c => `<div class="archive-item">📜 <strong>${c.name}</strong><br>${c.formula}</div>`).join('') : `<div class="archive-item">${State.lang==='zh'?'暂无特调':'No custom blends yet'}</div>`; 
+    } else { 
+      list.innerHTML = ACHIEVEMENTS.map(a => { 
+        let unlocked = State.unlockedAchieves.includes(a.id); 
+        let aName = State.lang === 'zh' ? a.name : a.nameEn;
+        let aDesc = State.lang === 'zh' ? a.desc : a.descEn;
+        let aHint = State.lang === 'zh' ? a.hint : a.hintEn;
+        if(unlocked) return `<div class="archive-item">🏅 <strong>${a.hidden ? '???' : aName}</strong><br><small>${aDesc}</small></div>`; 
+        else return `<div class="archive-item locked">${a.hidden ? '❓ ???' : `🔒 ${aName}`}<br><small>${aHint || aDesc}</small></div>`; 
+      }).join(''); 
+    } 
+  }
+
+  setInterval(()=>{
+    if(document.getElementById('screen-night-hub')?.classList.contains('active')){
+      let wanderer = checkWanderer(); let hubPanel = document.querySelector('#screen-night-hub .panel-box'); let existing = document.getElementById('wanderer-card');
+      if(wanderer && !State.unlockedSecrets.includes(wanderer.secret.id) && State.wandererExpireDay >= State.day){
+        if(!existing){
+          let card = document.createElement('div'); card.id='wanderer-card'; card.className='wanderer-card';
+          let sName = State.lang === 'zh' ? wanderer.secret.name : wanderer.secret.nameEn;
+          card.innerHTML = `<div>🧙‍♂️ ${T[State.lang].wandererMerchant}</div><div style="color:#d4af37;">📜 ${sName}</div><div>💰 ${wanderer.price} 🪙</div><button class="big-btn" id="buy-wanderer" style="background:#d4af37;">${T[State.lang].buyRecipe}</button><div>${T[State.lang].stayDays.replace('{d}', State.wandererExpireDay-State.day+1)}</div>`;
+          hubPanel.insertBefore(card, hubPanel.firstChild);
+          document.getElementById('buy-wanderer').onclick = () => { 
+            if(State.gold >= wanderer.price){ 
+              State.gold -= wanderer.price; State.unlockedSecrets.push(wanderer.secret.id); State.stats.nightUnlocks++; saveGame(); playCoinSound(); card.remove(); 
+              showFloat(State.lang==='zh'?'获得配方！':'Recipe Bought!', document.getElementById('buy-wanderer'), true); checkAchievements(); 
+            } else showFloat(T[State.lang].insufficientGold, document.getElementById('buy-wanderer'), false); 
+          };
+        }
+      } else if(existing && (!wanderer || State.unlockedSecrets.includes(wanderer.secret.id))) existing.remove();
+    }
+  }, 1000);
+
+  window.addEventListener('load',()=>{ 
+    for(let i=0;i<20;i++){ 
+      let p = document.createElement('div'); p.className = 'particle'; p.style.left = Math.random() * 100 + 'vw'; p.style.width = Math.random() * 6 + 3 + 'px'; p.style.height = p.style.width; p.style.animationDuration = Math.random() * 15 + 10 + 's'; p.style.animationDelay = Math.random() * 10 + 's'; document.getElementById('bg-particles').appendChild(p); 
+    }
+    // Load persisted lang preference before anything
+    const rawSave = localStorage.getItem('hira_final_v10');
+    if(rawSave){ try{ const d=JSON.parse(rawSave); if(d.lang) State.lang=d.lang; }catch(e){} }
+    updateStaticTexts();
+    applyParticles();
+
+    setTimeout(()=>{ 
+      document.getElementById('loader-screen').classList.add('hidden');
+      // Always start at main menu; update save info for continue button
+      updateMainMenuSaveInfo();
+      switchScreen('screen-mainmenu');
+    }, 900);
+
+    // ── Main Menu buttons ──
+    document.getElementById('mm-newgame-btn').onclick = () => {
+      playLoaderThenEnter('loadingNew', () => {
+        switchScreen('screen-intro');
+      });
+    };
+
+    document.getElementById('mm-continue-btn').onclick = () => {
+      // 打开存档选择器而非立即读取
+      if(!hasAnySaveSlots()) return;
+      openSavePicker('mainmenu');
+    };
+
+    document.getElementById('mm-settings-btn').onclick = openSettings;
+
+    // ── Settings modal ──
+    document.getElementById('lang-zh').onclick = () => {
+      State.lang = 'zh'; updateStaticTexts(); saveGame();
+    };
+    document.getElementById('lang-en').onclick = () => {
+      State.lang = 'en'; updateStaticTexts(); saveGame();
+    };
+    document.getElementById('sfx-toggle').onchange = (e) => {
+      State.sfxEnabled = e.target.checked; saveGame();
+    };
+    document.getElementById('particles-toggle').onchange = (e) => {
+      State.particlesEnabled = e.target.checked; applyParticles(); saveGame();
+    };
+    document.getElementById('stg-reset-btn').onclick = () => {
+      if(confirm(T[State.lang].stgResetConfirm)){
+        localStorage.clear(); location.reload();
+      }
+    };
+    document.getElementById('stg-close-btn').onclick = closeSettings;
+
+    // ── Intro screen ──
+    document.getElementById('start-game-btn').onclick = () => {
+      playLoaderThenEnter('loadingNew', () => {
+        startGame();
+      });
+    };
+    document.getElementById('back-to-menu-btn').onclick = () => {
+      switchScreen('screen-mainmenu');
+      updateMainMenuSaveInfo();
+    };
+
+    // ── In-game buttons ──
+    document.getElementById('lang-toggle-btn').onclick = toggleLanguage;
+    document.getElementById('shop-btn').onclick = async()=>{ await renderShopWithTalk(); switchScreen('screen-shop'); }; 
+    document.getElementById('stock-btn').onclick = ()=>{ renderStockUI(); drawKline(); switchScreen('screen-stock'); }; 
+    document.getElementById('refresh-stock-btn').onclick = ()=>{ refreshStockMarket(true); showFloat(T[State.lang].marketUpdated, document.getElementById('refresh-stock-btn'), true); }; 
+    document.getElementById('night-lab-btn').onclick = enterNightLab; 
+    document.getElementById('archive-btn').onclick = ()=>{ switchTab('achieve'); switchScreen('screen-archive'); }; 
+    document.getElementById('next-day-btn').onclick = startNextDay; 
+    document.getElementById('reset-game-btn').onclick = ()=>{ if(confirm(State.lang==='zh'?'彻底重置？':'Reset completely?')){ localStorage.clear(); location.reload(); } }; 
+    document.getElementById('back-from-shop').onclick = backToHub; 
+    document.getElementById('back-from-stock').onclick = backToHub; 
+    document.getElementById('close-archive').onclick = backToHub; 
+    document.getElementById('main-btn').onclick = handleMainAction; 
+    document.getElementById('reset-btn').onclick = ()=>{ if(State.phase === 'IDLE') forceResetFlask(); }; 
+    document.getElementById('exit-lab-btn').onclick = returnToMainMenuFromGame;
+    document.getElementById('save-custom').onclick = saveCustomPotion; 
+    document.getElementById('discard-custom').onclick = discardCustomPotion; 
+    document.getElementById('modal-close').onclick = closeModalSimple; 
+    document.getElementById('manual-save').onclick = manualSave; 
+    document.getElementById('manual-load').onclick = manualLoad;
+    document.getElementById('tutorial-confirm-btn').onclick = () => { closeTutorial(); nextCustomer(); };
+    // 游戏界面设置按钮
+    const gameSettingsBtn = document.getElementById('game-settings-btn');
+    if (gameSettingsBtn) gameSettingsBtn.onclick = openSettings;
+    // 将游戏内的“存档选项”改为直接打开存档选择器（文本也改为“存档”）
+    document.getElementById('save-toggle-btn').textContent = State.lang === 'zh' ? '存档' : 'Save';
+    document.getElementById('save-toggle-btn').onclick = () => openSavePicker('ingame');
+    document.getElementById('continue-confirm-btn').onclick = () => {
+      switchScreen('screen-night-hub');
+      updateSaveSlotUI();
+      initAudio();
+    };
+    document.getElementById('night-mix-btn').onclick = executeNightMix;
+    document.getElementById('night-reset-btn').onclick = ()=>{ forceResetNightFlask(); };
+    document.getElementById('exit-night-lab').onclick = exitNightLab;
+    
+    document.querySelectorAll('.tab-btn').forEach(btn=>{ btn.onclick = ()=>switchTab(btn.dataset.tab); }); 
+    document.querySelectorAll('.sort-btn').forEach(btn=>{ btn.onclick = ()=>{ setSortMode(btn.dataset.sort); document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }; }); 
+    document.querySelectorAll('.save-slot-btn').forEach(btn => {
+      if (btn.closest('#save-picker-modal')) return; // picker 内使用专门的渲染绑定
+      btn.onclick = () => openSaveSlotCard(Number(btn.dataset.slot));
+    });
+    document.querySelectorAll('.save-slot-delete-btn').forEach(btn => {
+      btn.onclick = (e) => { e.stopPropagation(); deleteSaveSlot(Number(btn.dataset.slot)); };
+    });
+    document.querySelectorAll('.save-slot-lock-btn').forEach(btn => {
+      btn.onclick = (e) => { e.stopPropagation(); setSaveSlotLocked(Number(btn.dataset.slot), !getSaveSlotLocked(Number(btn.dataset.slot))); };
+    });
+    document.getElementById('save-card-close-btn').onclick = closeSaveSlotCard;
+    document.getElementById('save-card-save-btn').onclick = () => handleSaveSlotSave(currentSaveSlotModal);
+    document.getElementById('save-card-load-btn').onclick = () => handleSaveSlotLoad(currentSaveSlotModal);
+    document.getElementById('save-card-delete-btn').onclick = () => handleSaveSlotDelete(currentSaveSlotModal);
+    document.getElementById('save-card-lock-btn').onclick = () => handleToggleSaveSlotLock(currentSaveSlotModal);
+    document.getElementById('save-picker-close').onclick = closeSavePicker;
+    document.getElementById('nighthub-exit-btn').onclick = returnToMainMenuFromGame;
+    if(State.shopSortMode === 'asc') document.querySelector('.sort-btn[data-sort="asc"]')?.classList.add('active'); 
+  });
+</script>
+</body>
+</html>
